@@ -97,6 +97,12 @@ i{display:inline-block;font-style:normal;line-height:0}
 .login-msg{min-height:18px;margin-top:12px;font-size:13px;color:#d6343a;line-height:1.4;text-align:center}
 .login-msg.ok{color:#14975a}
 .top-actions{display:flex;align-items:center;gap:8px}
+.sync-status{display:inline-flex;align-items:center;gap:6px;max-width:112px;padding:6px 9px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-size:10.5px;font-weight:700;white-space:nowrap}
+.sync-status .sync-dot{width:7px;height:7px;border-radius:50%;background:#8d97ad;flex:none}
+.sync-status[data-state="offline"] .sync-dot{background:#e0474c}
+.sync-status[data-state="syncing"] .sync-dot{background:#d99b25;animation:sync-pulse 1s ease-in-out infinite}
+.sync-status[data-state="synced"] .sync-dot{background:#14975a}
+@keyframes sync-pulse{50%{opacity:.35;transform:scale(.75)}}
 .icon-btn.active{background:var(--primary);color:#fff;border-color:transparent}
 
 /* app shell */
@@ -424,6 +430,7 @@ html[data-motion-theme="neoncity"] body::after,html[data-motion-theme="synthwave
 <header class="top">
     <div class="brand"><span class="logo"><svg class="mark-svg"><use href="#mark"/></svg></span>Saimoon</div>
     <div class="top-actions">
+      <div class="sync-status" id="syncStatus" data-state="connecting" role="status" aria-live="polite"><span class="sync-dot"></span><span id="syncText">Connecting</span></div>
       <button class="icon-btn" type="button" data-action="open-reminders" aria-label="Reminders"><i data-i="bell"></i><span class="badge" id="bellBadge" hidden>0</span></button>
       <button class="icon-btn" type="button" data-action="tab" data-val="settings" aria-label="Settings"><i data-i="sliders"></i></button>
     </div>
@@ -827,6 +834,27 @@ const ui = {
 let curType = 'expense';
 let currentUser = null;
 let unsubs = [];
+const syncMeta = Object.create(null);
+function updateSyncStatus() {
+  const el = $('#syncStatus'), label = $('#syncText');
+  if (!el || !label) return;
+  const states = Object.values(syncMeta);
+  const pending = states.some(x => x && x.pending);
+  const serverReady = states.length >= 5 && states.every(x => x && x.server);
+  const cacheOnly = states.some(x => x && !x.server);
+  let state = 'connecting';
+  if (!navigator.onLine || (states.length && cacheOnly && !serverReady)) state = 'offline';
+  else if (pending) state = 'syncing';
+  else if (serverReady) state = 'synced';
+  const words = {
+    en: { connecting: 'Connecting', offline: 'Offline', syncing: 'Syncing', synced: 'Synced' },
+    bn: { connecting: 'সংযোগ হচ্ছে', offline: 'অফলাইন', syncing: 'সিঙ্ক হচ্ছে', synced: 'সিঙ্ক হয়েছে' }
+  };
+  el.dataset.state = state;
+  label.textContent = (words[uiLang] || words.en)[state];
+}
+window.addEventListener('online', updateSyncStatus);
+window.addEventListener('offline', updateSyncStatus);
 
 /* ---------- Firestore writes (offline writes are queued and sent when online) ---------- */
 function userRef(name, id) { return doc(fdb, 'users', currentUser.uid, name, id); }
@@ -840,6 +868,7 @@ function localPut(name, rec) {
 function localDel(name, id) { db[name] = db[name].filter(x => x.id !== id); }
 function commit(ops) {
   if (!currentUser) return;
+  updateSyncStatus();
   for (let i = 0; i < ops.length; i += 450) {
     const batch = writeBatch(fdb);
     for (const o of ops.slice(i, i + 450)) {
@@ -860,34 +889,42 @@ function saveSettings() {
 function startSync(user) {
   stopSync(false);
   currentUser = user;
+  Object.keys(syncMeta).forEach(k => delete syncMeta[k]);
   renderAccount();
+  updateSyncStatus();
 
-  const listen = (name, apply) => unsubs.push(onSnapshot(
-    collection(fdb, 'users', user.uid, name),
-    snap => { apply(snap.docs.map(d => ({ ...d.data(), id: d.id }))); refreshAll(); },
-    err => console.warn('listen ' + name, err)
+  const watch = (name, ref, apply) => unsubs.push(onSnapshot(
+    ref,
+    { includeMetadataChanges: true },
+    snap => {
+      syncMeta[name] = { server: !snap.metadata.fromCache, pending: snap.metadata.hasPendingWrites };
+      updateSyncStatus();
+      apply(snap.docs ? snap.docs.map(d => ({ ...d.data(), id: d.id })) : (snap.exists() ? snap.data() : null));
+      refreshAll();
+    },
+    err => { console.warn('listen ' + name, err); updateSyncStatus(); }
   ));
-  listen('entries', rows => { db.entries = rows; });
-  listen('people',  rows => { db.people = rows; });
-  listen('tasks',   rows => { db.tasks = rows; });
-  unsubs.push(onSnapshot(settingsRef(), snap => {
-    if (snap.exists()) db.settings = { ...defaultDB().settings, ...snap.data() };
+  watch('entries', collection(fdb, 'users', user.uid, 'entries'), rows => { db.entries = rows; });
+  watch('people', collection(fdb, 'users', user.uid, 'people'), rows => { db.people = rows; });
+  watch('tasks', collection(fdb, 'users', user.uid, 'tasks'), rows => { db.tasks = rows; });
+  watch('settings', settingsRef(), data => {
+    if (data) db.settings = { ...defaultDB().settings, ...data };
     else saveSettings();
-    applyTheme(); refreshAll();
-  }, err => console.warn('listen settings', err)));
-
-  unsubs.push(onSnapshot(doc(fdb, 'users', user.uid, 'meta', 'profile'), snap => {
-    db.profile = snap.exists() ? snap.data() : {};
+    applyTheme();
+  });
+  watch('profile', doc(fdb, 'users', user.uid, 'meta', 'profile'), data => {
+    db.profile = data || {};
     renderAccount();
-    refreshAll();
-  }, err => console.warn('listen profile', err)));
+  });
 
   migrateLocal(user.uid);
 }
 function stopSync(resetUi = true) {
   unsubs.forEach(u => u());
   unsubs = [];
+  Object.keys(syncMeta).forEach(k => delete syncMeta[k]);
   currentUser = null;
+  updateSyncStatus();
   db = defaultDB();
   if (resetUi) refreshAll();
 }
@@ -995,6 +1032,7 @@ function updateSubmitLabel() {
 }
 function applyLang(l) {
   uiLang = l === 'bn' ? 'bn' : 'en';
+  updateSyncStatus();
   try { localStorage.setItem('saimoon.lang', uiLang); } catch (_) {}
   document.documentElement.lang = uiLang;
   $$('[data-t]').forEach(el => { el.textContent = tr(el.dataset.t); });
