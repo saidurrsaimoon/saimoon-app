@@ -1,0 +1,9 @@
+{
+  "appId": "com.saimoon.app",
+  "appName": "Saimoon",
+  "webDir": "dist",
+  "backgroundColor": "#1a3163",
+  "android": {
+    "allowMixedContent": false
+  }
+}
