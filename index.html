@@ -902,10 +902,6 @@ function applyLang(l) {
   $('#langBn').classList.toggle('active', uiLang === 'bn');
   $('#langEn').classList.toggle('active', uiLang === 'en');
   updateSubmitLabel();
-  $('#methodEmail').textContent = uiLang === 'bn' ? 'ইমেল' : 'Email';
-  $('#methodPhone').textContent = uiLang === 'bn' ? 'ফোন / OTP' : 'Phone / OTP';
-  $('#btnSendOtp').textContent = uiLang === 'bn' ? 'OTP পাঠান' : 'Send OTP';
-  $('#btnVerifyOtp').textContent = uiLang === 'bn' ? 'OTP যাচাই করে চালু করুন' : 'Verify OTP & continue';
 }
 
 const APP_BN = {
