@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a3163">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Saimoon">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Saimoon</title>
+<style>
+:root{
+  --bg:#f2f4f8;--card:#ffffff;--text:#16203a;--muted:#78829a;--line:#e3e7ef;
+  --primary:#1a3163;--primary-soft:#e6ebf6;
+  --green:#14975a;--green-soft:#e5f5ec;
+  --red:#e0474c;--red-soft:#fcebeb;
+  --shadow:0 2px 12px rgba(16,24,40,.06);--r:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0d1220;--card:#151d2e;--text:#e9eef8;--muted:#8d97ad;--line:#243049;--primary:#4f74cc;--primary-soft:#1a2947;--green-soft:#11301f;--red-soft:#3a1719;--shadow:none}
+}
+:root[data-theme="dark"]{--bg:#0d1220;--card:#151d2e;--text:#e9eef8;--muted:#8d97ad;--line:#243049;--primary:#4f74cc;--primary-soft:#1a2947;--green-soft:#11301f;--red-soft:#3a1719;--shadow:none}
+
+[hidden]{display:none!important}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;color:var(--text);font-size:15px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+i{display:inline-block;font-style:normal;line-height:0}
+
+/* icons */
+.ico-s{width:20px;height:20px;flex:none;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ico-s.xs{width:16px;height:16px;stroke-width:2.1}
+.ico-s.lg{width:26px;height:26px;stroke-width:2.2}
+.mark-svg{width:22px;height:22px;flex:none;fill:none;color:inherit}
+
+/* full-screen splash */
+.splash{position:fixed;inset:0;z-index:100;background:#1a3163;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity .5s ease,visibility .5s}
+.splash.gone{opacity:0;visibility:hidden;pointer-events:none}
+.stage{position:relative;width:250px;height:250px;display:grid;place-items:center}
+.halo{position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.22) 0 1px,transparent 1px 7px);-webkit-mask-image:radial-gradient(circle,#000 30%,transparent 70%);mask-image:radial-gradient(circle,#000 30%,transparent 70%);animation:fadein 1s ease both}
+.splash-mark{width:104px;height:104px;color:#fff;position:relative;animation:rise .8s ease-out both;filter:drop-shadow(0 6px 18px rgba(0,0,0,.25))}
+.splash-name{margin-top:36px;font-size:40px;font-weight:800;letter-spacing:.6px;text-shadow:0 3px 14px rgba(0,0,0,.28);animation:rise .8s .15s ease-out both}
+.splash-tag{margin-top:10px;font-size:15px;letter-spacing:.4px;color:rgba(255,255,255,.8);animation:rise .8s .3s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* login */
+.login{position:fixed;inset:0;z-index:90;background:#1a3163;display:flex;align-items:center;justify-content:center;padding:24px;color:#fff}
+.login-card{width:100%;max-width:340px;text-align:center}
+.login-mark{width:84px;height:84px;margin:0 auto 18px;border-radius:24px;background:rgba(255,255,255,.12);display:grid;place-items:center;color:#fff}
+.login-mark .mark-svg{width:52px;height:52px}
+.login h2{font-size:30px;font-weight:800;letter-spacing:.4px}
+.login-sub{margin:10px 0 28px;color:rgba(255,255,255,.78);font-size:14.5px;line-height:1.5}
+.btn-google{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1a3163;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:15px}
+.btn-google:disabled{opacity:.6}
+.login-msg{min-height:20px;margin-top:14px;font-size:13px;color:#ffd1d1;line-height:1.4}
+
+/* app shell */
+.app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 8px}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:.2px}
+.logo{width:36px;height:36px;border-radius:12px;background:var(--primary);color:#fff;display:grid;place-items:center}
+.logo .mark-svg{width:22px;height:22px}
+.icon-btn{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);display:grid;place-items:center}
+.icon-btn.sm{width:34px;height:34px;border:0;background:transparent;color:var(--muted)}
+.badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;line-height:1}
+
+main{flex:1;overflow-y:auto;padding:6px 16px 130px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+h3{font-size:15px;margin-bottom:10px}
+h4{font-size:14px;margin:14px 0 8px}
+.muted{color:var(--muted)}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.blue{color:var(--primary)}
+.grow{flex:1;min-width:0}
+.right{text-align:right;flex:none}
+
+.summary{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}
+.summary small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.summary b{font-size:16px;white-space:nowrap}
+
+.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:9px 6px;border-radius:10px;font-weight:600;font-size:14px}
+.seg button.active{background:var(--primary);color:#fff}
+.monthnav{display:flex;align-items:center;justify-content:space-between;background:var(--primary-soft);color:var(--primary);border-radius:12px;padding:4px;margin-bottom:12px;font-weight:700}
+.monthnav button{width:40px;height:36px;border:0;background:var(--card);border-radius:10px;color:var(--primary);display:grid;place-items:center}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip-btn{border:1px solid var(--line);background:var(--card);color:var(--muted);padding:7px 14px;border-radius:999px;white-space:nowrap;font-size:13.5px}
+.chip-btn.active{background:var(--primary-soft);color:var(--primary);border-color:transparent;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 5px 5px 12px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-size:13px;margin:0 6px 8px 0}
+.chip button{display:grid;place-items:center;border:0;background:none;color:inherit;padding:3px}
+
+.day-head{display:flex;justify-content:space-between;color:var(--muted);font-size:12.5px;font-weight:600;margin:14px 2px 6px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left}
+.ttl{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.amt{font-weight:700;white-space:nowrap}
+.in{color:var(--green)}
+.out{color:var(--red)}
+.amt.big,.big{font-size:26px;font-weight:800;margin-top:4px}
+.overdue{color:var(--red)!important}
+.ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ico.in{background:var(--green-soft);color:var(--green)}
+.ico.out{background:var(--red-soft);color:var(--red)}
+.ico .ico-s{width:18px;height:18px}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-weight:800;flex:none}
+.avatar.sm{width:40px;height:40px;font-size:14px}
+.avatar.lg{width:56px;height:56px;font-size:18px}
+
+.btn-primary{background:var(--primary);color:#fff;border:0;border-radius:12px;padding:11px 20px;font-weight:700}
+.btn-ghost{background:transparent;border:0;color:var(--muted);padding:11px 12px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.btn-ghost.danger{color:var(--red)}
+.btn-sm{display:inline-flex;align-items:center;gap:6px;background:var(--primary-soft);color:var(--primary);border:0;border-radius:10px;padding:8px 12px;font-weight:600;font-size:13.5px;text-decoration:none;white-space:nowrap;flex:none}
+.btn-sm.danger{background:var(--red-soft);color:var(--red)}
+.btn-block{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-weight:600;color:var(--text);cursor:pointer;font-size:14.5px}
+.btn-block.danger{color:var(--red)}
+.btn-tile{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-weight:700;font-size:14px;color:var(--text)}
+.danger{color:var(--red)}
+.row-gap{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.row-gap input{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.actions{display:flex;align-items:center;gap:8px;margin-top:10px}
+.account{display:flex;align-items:center;gap:12px}
+.account b{display:block;font-size:15px}
+.account small{font-size:12.5px;word-break:break-all}
+
+input,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%;outline:none;min-width:0}
+input:focus,select:focus{border-color:var(--primary)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:12.5px;color:var(--muted);font-weight:600}
+.field input,.field select{font-size:15px;color:var(--text);font-weight:500}
+#eAmount{font-size:28px;font-weight:800;padding:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.type-grid button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:10px 4px;font-weight:700;font-size:14px}
+.type-grid button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.hint{font-size:12.5px;color:var(--muted);margin:4px 2px 14px;min-height:16px}
+
+.task-form{display:flex;flex-wrap:wrap;gap:8px}
+#taskTitle{flex:1 1 100%}
+#taskDue{flex:1}
+.task-form .btn-primary{flex:none}
+.check{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:transparent;color:#fff;display:grid;place-items:center;flex:none;padding:0}
+.check.on{background:var(--green);border-color:var(--green)}
+.is-done .ttl{text-decoration:line-through;color:var(--muted)}
+
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--primary);border-radius:8px}
+.cat-row{margin-bottom:12px}
+.cat-top{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.mbars{display:flex;justify-content:space-around;align-items:flex-end;height:170px}
+.mcol{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;font-size:12px;color:var(--muted)}
+.mpair{height:130px;display:flex;align-items:flex-end;gap:4px}
+.mb{width:12px;border-radius:6px 6px 0 0;min-height:2px}
+.mb.in{background:var(--green)}
+.mb.out{background:var(--red)}
+.legend{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:10px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:10px}
+.dot.in{background:var(--green)}
+.dot.out{background:var(--red)}
+.kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0}
+#catChips{display:flex;flex-wrap:wrap}
+
+.empty{text-align:center;padding:44px 16px;color:var(--muted)}
+.e-ico{display:flex;justify-content:center;margin-bottom:12px}
+.e-ico .ico-s{width:46px;height:46px;stroke-width:1.5;color:var(--primary);opacity:.6}
+.empty b{display:block;color:var(--text);margin-bottom:4px}
+.empty small{font-size:13px}
+
+.overlay{position:fixed;inset:0;background:rgba(8,14,30,.45);z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:88vh;overflow-y:auto;background:var(--card);border-radius:22px 22px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));z-index:50;box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+.grab{width:42px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}
+.sheet h3{font-size:18px;margin-bottom:12px}
+.person-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.person-head h3{margin:0 0 2px}
+.balance{text-align:center;padding:16px}
+
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:flex;justify-content:space-around;align-items:center;background:var(--card);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:30}
+.tabbar button{flex:1;border:0;background:none;color:var(--muted);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0}
+.tabbar button.active{color:var(--primary)}
+.tab-ic{height:24px;display:grid;place-items:center}
+.tab-ic .ico-s{width:22px;height:22px}
+.tab-gap{width:84px;flex:none}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:5px solid var(--card);background:var(--primary);color:#fff;box-shadow:0 10px 24px rgba(26,49,99,.35);z-index:31;display:grid;place-items:center;padding:0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:104px;background:#16203a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:70;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- icon sprite: simple line icons, drawn with currentColor -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mark" viewBox="0 0 100 100">
+      <path transform="translate(50 50) skewX(-10) translate(-50 -50)" d="M74 30C66 18 34 14 30 34C27 50 70 48 72 68C74 88 38 88 26 72" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.2 12 3.5l8.5 6.7"/><path d="M5.5 9.3v10.2a1.5 1.5 0 0 0 1.5 1.5H10v-5.2h4v5.2h3a1.5 1.5 0 0 0 1.5-1.5V9.3"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.6-3.3 3.1-5.3 6.5-5.3s5.9 2 6.5 5.3"/><path d="M15.8 4.8a3.5 3.5 0 0 1 0 6.9"/><path d="M18.2 14.4c1.8.8 3 2.6 3.3 5.1"/></symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="m8 12.3 2.8 2.8L16 9.9"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><rect x="4" y="12" width="3.6" height="8" rx="1.2"/><rect x="10.2" y="8" width="3.6" height="12" rx="1.2"/><rect x="16.4" y="4" width="3.6" height="16" rx="1.2"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M4 7.5h9.5M17.5 7.5H20M4 16.5h2.5M10.5 16.5H20"/><circle cx="15.5" cy="7.5" r="2"/><circle cx="8.5" cy="16.5" r="2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8.5a6 6 0 0 1 12 0c0 6.5 2.5 8 2.5 8h-17s2.5-1.5 2.5-8z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-in" viewBox="0 0 24 24"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-4 4-6.2 8-6.2s7.2 2.2 8 6.2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M21 16.4v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 3.1 4.2 2 2 0 0 1 5.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L9 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.2-4.4A8.5 8.5 0 1 1 20.5 11.8z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4.2L19 9.2 14.8 5 4 15.8z"/><path d="m13 6.8 4.2 4.2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.8h5V7"/><path d="M6.5 7l1 12.2a1.8 1.8 0 0 0 1.8 1.6h5.4a1.8 1.8 0 0 0 1.8-1.6l1-12.2"/><path d="M10 11v5.5M14 11v5.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.6 4.4 4.4L19 7.4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.8 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="m7.5 8.2 4.5-4.5 4.5 4.5"/><path d="M4.5 19.5h15"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3.5 13.5 6 6.3A2 2 0 0 1 7.9 5h8.2a2 2 0 0 1 1.9 1.3l2.5 7.2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 13.5h4.6l1.4 2.4h5l1.4-2.4h4.6"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.3 2.5 2.5 5-5.2"/></symbol>
+    <symbol id="i-login" viewBox="0 0 24 24"><path d="M15 4h3.5A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5H15"/><path d="M10 16.5 14.5 12 10 7.5"/><path d="M14.5 12H3"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5.5A2.5 2.5 0 0 0 3 6.5v11A2.5 2.5 0 0 0 5.5 20H9"/><path d="M15.5 16.5 20 12l-4.5-4.5"/><path d="M20 12H9"/></symbol>
+  </defs>
+</svg>
+
+<!-- full-screen splash -->
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="stage">
+    <div class="halo"></div>
+    <svg class="mark-svg splash-mark"><use href="#mark"/></svg>
+  </div>
+  <div class="splash-name">Saimoon</div>
+  <div class="splash-tag">Track every taka, every day</div>
+</div>
+
+<!-- login (shown after splash when nobody is signed in) -->
+<div class="login" id="login" hidden>
+  <div class="login-card">
+    <div class="login-mark"><svg class="mark-svg"><use href="#mark"/></svg></div>
+    <h2>Saimoon</h2>
+    <p class="login-sub">আপনার হিসাব সব device-এ এক জায়গায়। Internet ছাড়াও চলবে।</p>
+    <button class="btn-google" id="btnLogin" type="button"><i data-i="login" data-c="xs"></i>Google দিয়ে চালু করুন</button>
+    <p class="login-msg" id="loginMsg"></p>
+  </div>
+</div>
+
+<div class="app">
+
+  <header class="top">
+    <div class="brand"><span class="logo"><svg class="mark-svg"><use href="#mark"/></svg></span>Saimoon</div>
+    <button class="icon-btn" type="button" data-action="open-reminders" aria-label="Reminders"><i data-i="bell"></i><span class="badge" id="bellBadge" hidden>0</span></button>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section class="view" id="view-home">
+      <div class="seg" id="periodSeg">
+        <button type="button" data-action="period" data-val="today">Today</button>
+        <button type="button" data-action="period" data-val="month">Month</button>
+        <button type="button" data-action="period" data-val="total">Total</button>
+      </div>
+      <div class="monthnav" id="monthNav">
+        <button type="button" data-action="shift-month" data-delta="-1" aria-label="Previous month"><i data-i="chev-left"></i></button>
+        <span id="monthLabel"></span>
+        <button type="button" data-action="shift-month" data-delta="1" aria-label="Next month"><i data-i="chev-right"></i></button>
+      </div>
+      <div class="card summary">
+        <div><small>Income</small><b class="green" id="sumIncome"></b></div>
+        <div><small>Expense</small><b class="red" id="sumExpense"></b></div>
+        <div><small>Remaining</small><b class="blue" id="sumRemain"></b></div>
+      </div>
+      <div class="chips" id="filterChips">
+        <button class="chip-btn" type="button" data-action="filter" data-val="all">All</button>
+        <button class="chip-btn" type="button" data-action="filter" data-val="income">Income</button>
+        <button class="chip-btn" type="button" data-action="filter" data-val="expense">Expense</button>
+        <button class="chip-btn" type="button" data-action="filter" data-val="dues">Dues / Debt</button>
+      </div>
+      <div id="entryList"></div>
+    </section>
+
+    <!-- DUES / DEBT -->
+    <section class="view" id="view-dues" hidden>
+      <div class="card summary">
+        <div><small>Dues (they owe)</small><b class="green" id="duesTotal"></b></div>
+        <div><small>Debt (you owe)</small><b class="red" id="debtTotal"></b></div>
+        <div><small>People</small><b id="peopleCount"></b></div>
+      </div>
+      <div class="row-gap">
+        <input id="duesSearch" type="search" placeholder="Search name or phone…" />
+        <button class="btn-sm" type="button" data-action="add-person"><i data-i="plus" data-c="xs"></i>Person</button>
+      </div>
+      <div id="peopleList"></div>
+    </section>
+
+    <!-- TASKS -->
+    <section class="view" id="view-tasks" hidden>
+      <form class="card task-form" id="taskForm">
+        <input id="taskTitle" placeholder="New task…" required />
+        <input id="taskDue" type="date" aria-label="Due date (optional)" />
+        <button class="btn-primary" type="submit">Add</button>
+      </form>
+      <div class="seg" id="taskSeg">
+        <button type="button" data-action="task-view" data-val="ongoing">Ongoing <span id="cntOngoing">0</span></button>
+        <button type="button" data-action="task-view" data-val="completed">Completed <span id="cntDone">0</span></button>
+      </div>
+      <div id="taskList"></div>
+    </section>
+
+    <!-- STATS -->
+    <section class="view" id="view-stats" hidden>
+      <div class="monthnav">
+        <button type="button" data-action="stat-shift" data-delta="-1" aria-label="Previous month"><i data-i="chev-left"></i></button>
+        <span id="statMonthLabel"></span>
+        <button type="button" data-action="stat-shift" data-delta="1" aria-label="Next month"><i data-i="chev-right"></i></button>
+      </div>
+      <div class="card summary">
+        <div><small>Income</small><b class="green" id="sIncome"></b></div>
+        <div><small>Expense</small><b class="red" id="sExpense"></b></div>
+        <div><small>Saved</small><b class="blue" id="sSave"></b></div>
+      </div>
+      <div class="card"><h3>Expense by category</h3><div id="catBars"></div></div>
+      <div class="card">
+        <h3>Last 6 months</h3>
+        <div class="mbars" id="monthBars"></div>
+        <div class="legend"><span class="dot in"></span>Income<span class="dot out"></span>Expense</div>
+      </div>
+      <div class="card"><h3>All time</h3><div id="allTime"></div></div>
+    </section>
+
+    <!-- MORE -->
+    <section class="view" id="view-settings" hidden>
+      <div class="card account">
+        <div class="avatar lg" id="accAvatar"></div>
+        <div class="grow"><b id="accName"></b><small class="muted" id="accEmail"></small></div>
+      </div>
+      <button class="btn-block" type="button" data-action="sign-out"><i data-i="logout" data-c="xs"></i>Sign out</button>
+      <div class="card">
+        <h3>Preferences</h3>
+        <label class="field"><span>Theme</span>
+          <select id="themeSel">
+            <option value="system">System default</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <label class="field"><span>Currency symbol</span><input id="currencyIn" maxlength="6" /></label>
+      </div>
+      <div class="card">
+        <h3>Expense categories</h3>
+        <div class="row-gap">
+          <input id="newCatIn" placeholder="New category" />
+          <button class="btn-sm" type="button" data-action="add-cat">Add</button>
+        </div>
+        <div id="catChips"></div>
+      </div>
+      <div class="card">
+        <h3>Backup &amp; data</h3>
+        <button class="btn-block" type="button" data-action="export"><i data-i="download" data-c="xs"></i>Export backup (JSON)</button>
+        <label class="btn-block"><i data-i="upload" data-c="xs"></i>Import backup<input type="file" id="importFile" accept="application/json,.json" hidden /></label>
+        <button class="btn-block danger" type="button" data-action="clear-all"><i data-i="trash" data-c="xs"></i>Delete all data</button>
+        <p class="hint">Data Firebase-এ থাকে, তাই যেকোনো device-এ login করে পাবেন। Internet না থাকলেও চলে, সংযোগ ফিরলে নিজে থেকে sync হয়।</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- SHEETS -->
+  <div class="overlay" id="overlay" data-action="close-all" hidden></div>
+
+  <div class="sheet" id="sheetPerson" hidden>
+    <div class="grab"></div>
+    <div class="person-head">
+      <div class="avatar lg" id="pAvatar"></div>
+      <div class="grow"><h3 id="pName"></h3><small class="muted" id="pPhone"></small></div>
+    </div>
+    <div class="card balance" id="pBalance"></div>
+    <div class="grid2">
+      <button class="btn-tile" type="button" data-action="person-entry" data-val="lend"><i data-i="plus" data-c="xs"></i>Lend</button>
+      <button class="btn-tile" type="button" data-action="person-entry" data-val="borrow"><i data-i="plus" data-c="xs"></i>Borrow</button>
+      <button class="btn-tile" type="button" data-action="person-entry" data-val="collect"><i data-i="check" data-c="xs"></i>Collect</button>
+      <button class="btn-tile" type="button" data-action="person-entry" data-val="repay"><i data-i="check" data-c="xs"></i>Repay</button>
+    </div>
+    <div class="row-gap">
+      <a class="btn-sm" id="pSms" hidden><i data-i="msg" data-c="xs"></i>Remind</a>
+      <a class="btn-sm" id="pCall" hidden><i data-i="phone" data-c="xs"></i>Call</a>
+      <span class="grow"></span>
+      <button class="btn-sm" type="button" data-action="edit-person"><i data-i="edit" data-c="xs"></i>Edit</button>
+      <button class="btn-sm danger" type="button" data-action="delete-person" aria-label="Delete person"><i data-i="trash" data-c="xs"></i></button>
+    </div>
+    <h4>History</h4>
+    <div id="pHistory"></div>
+  </div>
+
+  <div class="sheet" id="sheetPersonForm" hidden>
+    <div class="grab"></div>
+    <h3 id="pfTitle">Add person</h3>
+    <form id="personForm">
+      <label class="field"><span>Name</span><input id="pfName" required /></label>
+      <label class="field"><span>Phone (optional)</span><input id="pfPhone" type="tel" inputmode="tel" /></label>
+      <div class="actions">
+        <span class="grow"></span>
+        <button class="btn-ghost" type="button" data-action="close-sheet">Cancel</button>
+        <button class="btn-primary" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="sheet" id="sheetEntry" hidden>
+    <div class="grab"></div>
+    <h3 id="entryTitle">New entry</h3>
+    <form id="entryForm">
+      <div class="type-grid" id="typeGrid">
+        <button type="button" data-type="income">Income</button>
+        <button type="button" data-type="expense">Expense</button>
+        <button type="button" data-type="lend">Lend</button>
+        <button type="button" data-type="borrow">Borrow</button>
+        <button type="button" data-type="collect">Collect</button>
+        <button type="button" data-type="repay">Repay</button>
+      </div>
+      <p class="hint" id="typeHint"></p>
+      <label class="field"><span>Amount</span>
+        <input id="eAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="0" required />
+      </label>
+      <div class="two">
+        <label class="field"><span>Date</span><input id="eDate" type="date" required /></label>
+        <label class="field"><span>Time</span><input id="eTime" type="time" /></label>
+      </div>
+      <label class="field" id="eCatWrap"><span>Category</span><select id="eCat"></select></label>
+      <label class="field"><span id="personLabel">Person</span><select id="ePerson"></select></label>
+      <div class="two" id="newPersonWrap" hidden>
+        <label class="field"><span>New person name</span><input id="npName" /></label>
+        <label class="field"><span>Phone</span><input id="npPhone" type="tel" inputmode="tel" /></label>
+      </div>
+      <label class="field"><span>Note</span><input id="eNote" placeholder="Optional" /></label>
+      <div class="actions">
+        <button class="btn-ghost danger" type="button" id="eDelete" data-action="delete-entry" hidden><i data-i="trash" data-c="xs"></i>Delete</button>
+        <span class="grow"></span>
+        <button class="btn-ghost" type="button" data-action="close-sheet">Cancel</button>
+        <button class="btn-primary" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="sheet" id="sheetRemind" hidden>
+    <div class="grab"></div>
+    <h3>Reminders</h3>
+    <p class="hint">People who still owe you money.</p>
+    <div id="remindList"></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="tabbar">
+    <button class="active" type="button" data-action="tab" data-val="home"><span class="tab-ic"><i data-i="home"></i></span>Home</button>
+    <button type="button" data-action="tab" data-val="dues"><span class="tab-ic"><i data-i="users"></i></span>Dues</button>
+    <span class="tab-gap"></span>
+    <button type="button" data-action="tab" data-val="tasks"><span class="tab-ic"><i data-i="tasks"></i></span>Tasks</button>
+    <button type="button" data-action="tab" data-val="stats"><span class="tab-ic"><i data-i="chart"></i></span>Stats</button>
+    <button type="button" data-action="tab" data-val="settings"><span class="tab-ic"><i data-i="more"></i></span>More</button>
+  </nav>
+  <button class="fab" type="button" data-action="new-entry" aria-label="Add entry"><i data-i="plus" data-c="lg"></i></button>
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<!-- classic script: runs even if the Firebase module could not load -->
+<script>
+  setTimeout(function () { document.getElementById('splash').classList.add('gone'); }, 1800);
+  setTimeout(function () {
+    if (!window.__saimoonReady) {
+      document.getElementById('login').hidden = false;
+      document.getElementById('loginMsg').textContent = 'App লোড হয়নি। Internet সংযোগ দিয়ে একবার খুলুন।';
+    }
+  }, 7000);
+</script>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import {
+  getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import {
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch, getDocs
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+/* ---------- Firebase ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyDz_0tVqqVSy7Crs6JKdEEwG5t7xHDAfM8",
+  authDomain: "saimoon-app.firebaseapp.com",
+  projectId: "saimoon-app",
+  storageBucket: "saimoon-app.firebasestorage.app",
+  messagingSenderId: "658970633219",
+  appId: "1:658970633219:web:58be030dc1e6c768245a36"
+};
+const fapp = initializeApp(firebaseConfig);
+const auth = getAuth(fapp);
+// Firestore keeps its own offline copy in the browser, so the app works without internet
+const fdb = initializeFirestore(fapp, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+});
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({ prompt: 'select_account' });
+
+/* ---------- constants & helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const ic = (n, c = '') => `<svg class="ico-s ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const KEY = 'hisab.v1';   // old local-only key; read once to move existing data into Firebase
+const DEFAULT_EXPENSE_CATS = ['Food','Transport','Bills','Mobile recharge','Shopping','Rent','Health','Education','Entertainment','Gift','Other'];
+const INCOME_CATS = ['Salary','Business','Freelance','Gift','Other'];
+const TYPES = {
+  income:  { label: 'Income',  sign:  1, hint: 'Money you received. Counts in monthly income.' },
+  expense: { label: 'Expense', sign: -1, hint: 'Money you spent. Counts in monthly expense.' },
+  lend:    { label: 'Lend',    sign: -1, hint: 'You gave money to someone. They owe you (Dues ↑).' },
+  borrow:  { label: 'Borrow',  sign:  1, hint: 'You took money from someone. You owe them (Debt ↑).' },
+  collect: { label: 'Collect', sign:  1, hint: 'Someone paid you back (Dues ↓).' },
+  repay:   { label: 'Repay',   sign: -1, hint: 'You paid someone back (Debt ↓).' },
+};
+const DUE_TYPES = ['lend', 'borrow', 'collect', 'repay'];
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+function ymd(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function today() { return ymd(new Date()); }
+function nowTime() { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function parseYMD(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function monthOf(s) { return s.slice(0, 7); }
+function shiftMonth(key, delta) {
+  const [y, m] = key.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+}
+function monthLabel(key) {
+  const [y, m] = key.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+}
+function dayLabel(s) {
+  const now = new Date();
+  const yest = new Date(); yest.setDate(yest.getDate() - 1);
+  if (s === ymd(now)) return 'Today';
+  if (s === ymd(yest)) return 'Yesterday';
+  return parseYMD(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function fmt(n) {
+  const v = Number(n) || 0;
+  const s = Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  return (v < 0 ? '−' : '') + (db.settings.currency || '') + s;
+}
+function initials(name) {
+  return (name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+}
+const byRecent = (a, b) =>
+  (b.date.localeCompare(a.date)) ||
+  ((b.time || '').localeCompare(a.time || '')) ||
+  ((b.createdAt || 0) - (a.createdAt || 0));
+function reminderText(p, b) {
+  return `Hi ${p.name}, a friendly reminder that ${fmt(b)} is still pending. Thank you!`;
+}
+function empty(title, sub = '') {
+  return `<div class="empty"><div class="e-ico">${ic('inbox')}</div><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+}
+
+/* ---------- state (mirrors Firestore; updated by live listeners) ---------- */
+function defaultDB() {
+  return { people: [], entries: [], tasks: [], settings: { currency: '৳', theme: 'system', expenseCats: [...DEFAULT_EXPENSE_CATS] } };
+}
+let db = defaultDB();
+const ui = {
+  tab: 'home', period: 'month', month: monthOf(today()), filter: 'all',
+  taskView: 'ongoing', statMonth: monthOf(today()), dueSearch: '',
+  currentPerson: null, editingEntry: null, editingPerson: null
+};
+let curType = 'expense';
+let currentUser = null;
+let unsubs = [];
+
+/* ---------- Firestore writes (offline writes are queued and sent when online) ---------- */
+function userRef(name, id) { return doc(fdb, 'users', currentUser.uid, name, id); }
+function settingsRef() { return doc(fdb, 'users', currentUser.uid, 'meta', 'settings'); }
+function strip(rec) { const { id, ...rest } = rec; return rest; }
+function localPut(name, rec) {
+  const arr = db[name];
+  const i = arr.findIndex(x => x.id === rec.id);
+  if (i > -1) arr[i] = rec; else arr.push(rec);
+}
+function localDel(name, id) { db[name] = db[name].filter(x => x.id !== id); }
+function commit(ops) {
+  if (!currentUser) return;
+  for (let i = 0; i < ops.length; i += 450) {
+    const batch = writeBatch(fdb);
+    for (const o of ops.slice(i, i + 450)) {
+      const r = userRef(o.name, o.id);
+      if (o.del) batch.delete(r); else batch.set(r, strip(o.rec));
+    }
+    batch.commit().catch(err => console.warn('save failed (will retry when online)', err));
+  }
+}
+function put(name, rec) { localPut(name, rec); commit([{ name, id: rec.id, rec }]); }
+function drop(name, id) { localDel(name, id); commit([{ name, id, del: true }]); }
+function saveSettings() {
+  if (!currentUser) return;
+  setDoc(settingsRef(), db.settings, { merge: true }).catch(err => console.warn(err));
+}
+
+/* ---------- live sync ---------- */
+function startSync(user) {
+  stopSync(false);
+  currentUser = user;
+  $('#accName').textContent = user.displayName || 'Saimoon user';
+  $('#accEmail').textContent = user.email || '';
+  $('#accAvatar').textContent = initials(user.displayName || user.email || 'S');
+
+  const listen = (name, apply) => unsubs.push(onSnapshot(
+    collection(fdb, 'users', user.uid, name),
+    snap => { apply(snap.docs.map(d => ({ ...d.data(), id: d.id }))); refreshAll(); },
+    err => console.warn('listen ' + name, err)
+  ));
+  listen('entries', rows => { db.entries = rows; });
+  listen('people',  rows => { db.people = rows; });
+  listen('tasks',   rows => { db.tasks = rows; });
+  unsubs.push(onSnapshot(settingsRef(), snap => {
+    if (snap.exists()) db.settings = { ...defaultDB().settings, ...snap.data() };
+    else saveSettings();
+    applyTheme(); refreshAll();
+  }, err => console.warn('listen settings', err)));
+
+  migrateLocal(user.uid);
+}
+function stopSync(resetUi = true) {
+  unsubs.forEach(u => u());
+  unsubs = [];
+  currentUser = null;
+  db = defaultDB();
+  if (resetUi) refreshAll();
+}
+
+// one-time: move data saved by the old offline-only version into Firebase
+async function migrateLocal(uid) {
+  const flag = 'saimoon.migrated.' + uid;
+  if (localStorage.getItem(flag)) return;
+  let legacy = null;
+  try { legacy = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) {}
+  const hasData = legacy && ((legacy.entries || []).length || (legacy.people || []).length || (legacy.tasks || []).length);
+  if (!hasData) { localStorage.setItem(flag, '1'); return; }
+  try {
+    const [e, p, t] = await Promise.all(['entries', 'people', 'tasks'].map(n => getDocs(collection(fdb, 'users', uid, n))));
+    if (e.empty && p.empty && t.empty) {
+      const ops = [
+        ...(legacy.people || []).map(rec => ({ name: 'people', id: rec.id, rec })),
+        ...(legacy.entries || []).map(rec => ({ name: 'entries', id: rec.id, rec })),
+        ...(legacy.tasks || []).map(rec => ({ name: 'tasks', id: rec.id, rec })),
+      ];
+      commit(ops);
+      if (legacy.settings) setDoc(settingsRef(), { ...defaultDB().settings, ...legacy.settings }, { merge: true }).catch(() => {});
+      toast('আগের data Firebase-এ নেওয়া হয়েছে');
+    }
+    localStorage.setItem(flag, '1');
+  } catch (err) {
+    console.warn('migration will retry on next open', err);
+  }
+}
+
+/* ---------- auth ---------- */
+function setLoginMsg(m) { $('#loginMsg').textContent = m; }
+function loginError(e) {
+  const map = {
+    'auth/unauthorized-domain': 'এই site-এর domain Firebase-এর Authorized domains-এ যোগ করা নেই।',
+    'auth/network-request-failed': 'Internet সংযোগ নেই। আবার চেষ্টা করুন।',
+    'auth/operation-not-allowed': 'Firebase-এ Google sign-in এখনো চালু করা হয়নি।',
+  };
+  return map[e.code] || ('Login হয়নি: ' + (e.code || e.message || 'unknown error'));
+}
+$('#btnLogin').addEventListener('click', async () => {
+  setLoginMsg('');
+  $('#btnLogin').disabled = true;
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (e) {
+    if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+      try { await signInWithRedirect(auth, provider); }
+      catch (e2) { setLoginMsg(loginError(e2)); }
+    } else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
+      setLoginMsg(loginError(e));
+    }
+  } finally {
+    $('#btnLogin').disabled = false;
+  }
+});
+getRedirectResult(auth).catch(e => setLoginMsg(loginError(e)));
+
+onAuthStateChanged(auth, user => {
+  window.__saimoonReady = true;
+  if (user) {
+    $('#login').hidden = true;
+    startSync(user);
+  } else {
+    stopSync();
+    $('#login').hidden = false;
+    setLoginMsg('');
+  }
+});
+
+/* ---------- theme / sheets / toast ---------- */
+function applyTheme() {
+  const t = db.settings.theme;
+  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  else document.documentElement.removeAttribute('data-theme');
+}
+function openSheet(id) { $('#' + id).hidden = false; $('#overlay').hidden = false; }
+function closeSheet(id) {
+  $('#' + id).hidden = true;
+  if (!$$('.sheet').some(s => !s.hidden)) $('#overlay').hidden = true;
+}
+function closeAll() { $$('.sheet').forEach(s => s.hidden = true); $('#overlay').hidden = true; }
+let toastTimer;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+}
+
+/* ---------- balances ---------- */
+const personById = id => db.people.find(p => p.id === id);
+// > 0 : they owe you (Dues) | < 0 : you owe them (Debt)
+function balanceOf(pid) {
+  let recv = 0, pay = 0;
+  for (const e of db.entries) {
+    if (e.personId !== pid) continue;
+    if (e.type === 'lend') recv += e.amount;
+    else if (e.type === 'collect') recv -= e.amount;
+    else if (e.type === 'borrow') pay += e.amount;
+    else if (e.type === 'repay') pay -= e.amount;
+  }
+  return recv - pay;
+}
+function duesTotals() {
+  let dues = 0, debt = 0;
+  for (const p of db.people) { const b = balanceOf(p.id); if (b > 0) dues += b; else debt -= b; }
+  return { dues, debt };
+}
+
+/* ---------- HOME ---------- */
+function entryRow(e) {
+  const t = TYPES[e.type] || TYPES.expense;
+  const p = e.personId ? personById(e.personId) : null;
+  const due = DUE_TYPES.includes(e.type);
+  const title = due ? `${t.label} · ${p ? p.name : 'Unknown'}` : (e.category || t.label);
+  const parts = [];
+  if (e.note) parts.push(esc(e.note));
+  if (!due && p) parts.push(`${ic('user', 'xs')}${esc(p.name)}`);
+  if (e.time) parts.push(esc(e.time));
+  const inc = t.sign > 0;
+  return `<div class="row" data-action="edit-entry" data-id="${e.id}">
+    <div class="ico ${inc ? 'in' : 'out'}">${ic(inc ? 'in' : 'out')}</div>
+    <div class="grow"><div class="ttl">${esc(title)}</div><div class="sub">${parts.join('<span>·</span>')}</div></div>
+    <div class="amt ${inc ? 'in' : 'out'}">${inc ? '+' : '−'}${fmt(e.amount)}</div>
+  </div>`;
+}
+function renderHome() {
+  $$('#periodSeg button').forEach(b => b.classList.toggle('active', b.dataset.val === ui.period));
+  $$('#filterChips button').forEach(b => b.classList.toggle('active', b.dataset.val === ui.filter));
+  $('#monthNav').hidden = ui.period !== 'month';
+  $('#monthLabel').textContent = monthLabel(ui.month);
+
+  const t0 = today();
+  const period = db.entries.filter(e =>
+    ui.period === 'today' ? e.date === t0 :
+    ui.period === 'month' ? monthOf(e.date) === ui.month : true);
+
+  let inc = 0, exp = 0;
+  for (const e of period) {
+    if (e.type === 'income') inc += e.amount;
+    else if (e.type === 'expense') exp += e.amount;
+  }
+  $('#sumIncome').textContent = fmt(inc);
+  $('#sumExpense').textContent = fmt(exp);
+  $('#sumRemain').textContent = fmt(inc - exp);
+
+  const list = period.filter(e =>
+    ui.filter === 'all' ||
+    (ui.filter === 'income' && e.type === 'income') ||
+    (ui.filter === 'expense' && e.type === 'expense') ||
+    (ui.filter === 'dues' && DUE_TYPES.includes(e.type))
+  ).sort(byRecent);
+
+  if (!list.length) {
+    $('#entryList').innerHTML = empty('No entries here', 'Tap the + button to add income, expense or dues');
+    return;
+  }
+  const netByDay = {};
+  for (const e of list) {
+    if (e.type === 'income' || e.type === 'expense')
+      netByDay[e.date] = (netByDay[e.date] || 0) + TYPES[e.type].sign * e.amount;
+  }
+  let html = '', last = null;
+  for (const e of list) {
+    if (e.date !== last) {
+      last = e.date;
+      const net = netByDay[e.date];
+      html += `<div class="day-head"><span>${dayLabel(e.date)}</span><span>${net === undefined ? '' : (net > 0 ? '+' : '') + fmt(net)}</span></div>`;
+    }
+    html += entryRow(e);
+  }
+  $('#entryList').innerHTML = html;
+}
+
+/* ---------- ENTRY SHEET ---------- */
+function setType(t, catSel) {
+  curType = t;
+  $$('#typeGrid button').forEach(b => b.classList.toggle('active', b.dataset.type === t));
+  $('#typeHint').textContent = TYPES[t].hint;
+  const due = DUE_TYPES.includes(t);
+  $('#eCatWrap').hidden = due;
+  $('#personLabel').textContent = due ? 'Person *' : 'Person (optional)';
+  fillCategory(catSel);
+}
+function fillCategory(sel) {
+  const list = curType === 'income' ? INCOME_CATS : db.settings.expenseCats;
+  const items = list.length ? list : ['Other'];
+  const cur = sel ?? $('#eCat').value;
+  $('#eCat').innerHTML = items.map(c => `<option${c === cur ? ' selected' : ''}>${esc(c)}</option>`).join('');
+}
+function fillPersonSelect(selId) {
+  const people = [...db.people].sort((a, b) => a.name.localeCompare(b.name));
+  $('#ePerson').innerHTML =
+    '<option value="">— None —</option>' +
+    people.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('') +
+    '<option value="__new">+ New person…</option>';
+  $('#ePerson').value = personById(selId) ? selId : '';
+}
+function openEntry({ entry = null, type = 'expense', personId = null } = {}) {
+  ui.editingEntry = entry ? entry.id : null;
+  $('#entryTitle').textContent = entry ? 'Edit entry' : 'New entry';
+  $('#eDelete').hidden = !entry;
+  setType(entry ? entry.type : type, entry ? (entry.category || '') : '');
+  fillPersonSelect(entry ? entry.personId : personId);
+  $('#eAmount').value = entry ? entry.amount : '';
+  $('#eDate').value = entry ? entry.date : today();
+  $('#eTime').value = entry ? (entry.time || '') : nowTime();
+  $('#eNote').value = entry ? (entry.note || '') : '';
+  $('#newPersonWrap').hidden = true;
+  $('#npName').value = ''; $('#npPhone').value = '';
+  openSheet('sheetEntry');
+}
+function deleteEntry() {
+  if (!ui.editingEntry || !confirm('Delete this entry?')) return;
+  drop('entries', ui.editingEntry);
+  closeSheet('sheetEntry'); toast('Deleted'); refreshAll();
+  if (ui.currentPerson && !$('#sheetPerson').hidden) openPerson(ui.currentPerson);
+}
+
+/* ---------- DUES ---------- */
+function renderDues() {
+  const { dues, debt } = duesTotals();
+  $('#duesTotal').textContent = fmt(dues);
+  $('#debtTotal').textContent = fmt(debt);
+  $('#peopleCount').textContent = db.people.length;
+  if (!db.people.length) {
+    $('#peopleList').innerHTML = empty('No people yet', 'Tap "Person" to start tracking dues and debts');
+    return;
+  }
+  const q = ui.dueSearch.trim().toLowerCase();
+  const qd = q.replace(/\s/g, '');
+  const rows = db.people
+    .map(p => ({ p, b: balanceOf(p.id) }))
+    .filter(({ p }) => !q || p.name.toLowerCase().includes(q) || (p.phone || '').replace(/\s/g, '').includes(qd))
+    .sort((x, y) => Math.abs(y.b) - Math.abs(x.b) || x.p.name.localeCompare(y.p.name));
+  if (!rows.length) { $('#peopleList').innerHTML = empty('No match found'); return; }
+  $('#peopleList').innerHTML = rows.map(({ p, b }) => {
+    const right = b > 0 ? `<div class="amt in">${fmt(b)}</div><small class="muted">owes you</small>`
+      : b < 0 ? `<div class="amt out">${fmt(-b)}</div><small class="muted">you owe</small>`
+      : '<small class="muted">Settled</small>';
+    return `<div class="row" data-action="open-person" data-id="${p.id}">
+      <div class="avatar sm">${esc(initials(p.name))}</div>
+      <div class="grow"><div class="ttl">${esc(p.name)}</div><div class="sub">${esc(p.phone || 'No phone saved')}</div></div>
+      <div class="right">${right}</div>
+    </div>`;
+  }).join('');
+}
+function openPerson(pid) {
+  const p = personById(pid);
+  if (!p) return;
+  ui.currentPerson = pid;
+  const b = balanceOf(pid);
+  $('#pAvatar').textContent = initials(p.name);
+  $('#pName').textContent = p.name;
+  $('#pPhone').textContent = p.phone || 'No phone saved';
+  $('#pBalance').innerHTML = b > 0 ? `<small class="muted">They owe you</small><div class="amt in big">${fmt(b)}</div>`
+    : b < 0 ? `<small class="muted">You owe them</small><div class="amt out big">${fmt(-b)}</div>`
+    : '<div class="muted">All settled</div>';
+  const call = $('#pCall'), sms = $('#pSms');
+  call.hidden = !p.phone;
+  if (p.phone) call.href = `tel:${p.phone}`;
+  sms.hidden = !(p.phone && b > 0);
+  if (p.phone) sms.href = `sms:${p.phone}?body=${encodeURIComponent(reminderText(p, b))}`;
+  const hist = db.entries.filter(e => e.personId === pid).sort(byRecent);
+  $('#pHistory').innerHTML = hist.length ? hist.map(entryRow).join('') : '<p class="muted">No entries yet</p>';
+  openSheet('sheetPerson');
+}
+function openPersonForm(pid) {
+  const p = pid ? personById(pid) : null;
+  ui.editingPerson = p ? p.id : null;
+  $('#pfTitle').textContent = p ? 'Edit person' : 'Add person';
+  $('#pfName').value = p ? p.name : '';
+  $('#pfPhone').value = p ? (p.phone || '') : '';
+  openSheet('sheetPersonForm');
+}
+function deletePerson(pid) {
+  const p = personById(pid);
+  if (!p) return;
+  const n = db.entries.filter(e => e.personId === pid && DUE_TYPES.includes(e.type)).length;
+  if (!confirm(`Delete ${p.name}?` + (n ? `\n${n} dues/debt entries will be removed too.` : ''))) return;
+  const ops = [];
+  for (const e of db.entries) {
+    if (e.personId !== pid) continue;
+    if (DUE_TYPES.includes(e.type)) ops.push({ name: 'entries', id: e.id, del: true });
+    else ops.push({ name: 'entries', id: e.id, rec: { ...e, personId: null } });
+  }
+  ops.push({ name: 'people', id: pid, del: true });
+  commit(ops);
+  db.people = db.people.filter(x => x.id !== pid);
+  db.entries = db.entries
+    .filter(e => !(e.personId === pid && DUE_TYPES.includes(e.type)))
+    .map(e => (e.personId === pid ? { ...e, personId: null } : e));
+  closeSheet('sheetPerson'); toast('Person deleted'); refreshAll();
+}
+function renderReminders() {
+  const owed = db.people.map(p => ({ p, b: balanceOf(p.id) })).filter(x => x.b > 0).sort((x, y) => y.b - x.b);
+  const badge = $('#bellBadge');
+  badge.textContent = owed.length;
+  badge.hidden = !owed.length;
+  $('#remindList').innerHTML = owed.length ? owed.map(({ p, b }) => `<div class="row">
+      <div class="avatar sm">${esc(initials(p.name))}</div>
+      <div class="grow"><div class="ttl">${esc(p.name)}</div><div class="sub">Owes you ${fmt(b)}</div></div>
+      ${p.phone
+        ? `<a class="btn-sm" href="sms:${esc(p.phone)}?body=${encodeURIComponent(reminderText(p, b))}">${ic('msg', 'xs')}Remind</a>`
+        : `<button class="btn-sm" type="button" data-action="open-person" data-id="${p.id}">Add phone</button>`}
+    </div>`).join('') : empty('Nobody owes you right now');
+}
+
+/* ---------- TASKS ---------- */
+function renderTasks() {
+  $$('#taskSeg button').forEach(b => b.classList.toggle('active', b.dataset.val === ui.taskView));
+  const ongoing = db.tasks.filter(t => !t.done);
+  const done = db.tasks.filter(t => t.done);
+  $('#cntOngoing').textContent = ongoing.length;
+  $('#cntDone').textContent = done.length;
+  const list = (ui.taskView === 'ongoing' ? ongoing : done).sort((a, b) => {
+    if (a.due && b.due) return a.due.localeCompare(b.due) || ((a.createdAt || 0) - (b.createdAt || 0));
+    if (a.due) return -1;
+    if (b.due) return 1;
+    return (b.createdAt || 0) - (a.createdAt || 0);
+  });
+  if (!list.length) {
+    $('#taskList').innerHTML = empty(ui.taskView === 'ongoing' ? 'No ongoing tasks' : 'Nothing completed yet', 'Add a task above');
+    return;
+  }
+  const t0 = today();
+  $('#taskList').innerHTML = list.map(t => {
+    const overdue = !t.done && t.due && t.due < t0;
+    return `<div class="row${t.done ? ' is-done' : ''}">
+      <button class="check${t.done ? ' on' : ''}" type="button" data-action="task-toggle" data-id="${t.id}" aria-label="Toggle done">${t.done ? ic('check', 'xs') : ''}</button>
+      <div class="grow">
+        <div class="ttl">${esc(t.title)}</div>
+        ${t.due ? `<div class="sub${overdue ? ' overdue' : ''}">${overdue ? 'Overdue · ' : ''}Due ${dayLabel(t.due)}</div>` : ''}
+      </div>
+      <button class="icon-btn sm" type="button" data-action="task-del" data-id="${t.id}" aria-label="Delete task">${ic('trash')}</button>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- STATS ---------- */
+function renderStats() {
+  $('#statMonthLabel').textContent = monthLabel(ui.statMonth);
+  let inc = 0, exp = 0;
+  const cats = {};
+  for (const e of db.entries) {
+    if (monthOf(e.date) !== ui.statMonth) continue;
+    if (e.type === 'income') inc += e.amount;
+    else if (e.type === 'expense') {
+      exp += e.amount;
+      const c = e.category || 'Other';
+      cats[c] = (cats[c] || 0) + e.amount;
+    }
+  }
+  $('#sIncome').textContent = fmt(inc);
+  $('#sExpense').textContent = fmt(exp);
+  $('#sSave').textContent = fmt(inc - exp);
+
+  const arr = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+  $('#catBars').innerHTML = arr.length ? arr.map(([c, v]) => {
+    const pct = exp ? Math.round(v / exp * 100) : 0;
+    return `<div class="cat-row">
+      <div class="cat-top"><span>${esc(c)}</span><b>${fmt(v)} <span class="muted">${pct}%</span></b></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+    </div>`;
+  }).join('') : '<p class="muted">No expenses this month</p>';
+
+  const months = [-5, -4, -3, -2, -1, 0].map(d => shiftMonth(ui.statMonth, d));
+  const sums = months.map(mk => {
+    let i = 0, o = 0;
+    for (const e of db.entries) {
+      if (monthOf(e.date) !== mk) continue;
+      if (e.type === 'income') i += e.amount;
+      else if (e.type === 'expense') o += e.amount;
+    }
+    return { i, o };
+  });
+  const max = Math.max(1, ...sums.map(s => Math.max(s.i, s.o)));
+  $('#monthBars').innerHTML = months.map((mk, k) => `<div class="mcol">
+      <div class="mpair">
+        <div class="mb in" style="height:${Math.round(sums[k].i / max * 100)}%"></div>
+        <div class="mb out" style="height:${Math.round(sums[k].o / max * 100)}%"></div>
+      </div>
+      <span>${monthLabel(mk).split(' ')[0].slice(0, 3)}</span>
+    </div>`).join('');
+
+  let ti = 0, to = 0;
+  for (const e of db.entries) {
+    if (e.type === 'income') ti += e.amount;
+    else if (e.type === 'expense') to += e.amount;
+  }
+  const { dues, debt } = duesTotals();
+  $('#allTime').innerHTML = [
+    ['Total income', fmt(ti), 'green'],
+    ['Total expense', fmt(to), 'red'],
+    ['Net savings', fmt(ti - to), ''],
+    ['Dues (they owe you)', fmt(dues), 'green'],
+    ['Debt (you owe)', fmt(debt), 'red'],
+  ].map(([k, v, c]) => `<div class="kv"><span>${k}</span><b class="${c}">${v}</b></div>`).join('');
+}
+
+/* ---------- MORE / SETTINGS ---------- */
+function renderSettings() {
+  $('#themeSel').value = db.settings.theme;
+  $('#currencyIn').value = db.settings.currency;
+  $('#catChips').innerHTML = db.settings.expenseCats.map(c =>
+    `<span class="chip">${esc(c)}<button type="button" data-action="cat-del" data-val="${esc(c)}" aria-label="Remove ${esc(c)}">${ic('x', 'xs')}</button></span>`
+  ).join('');
+}
+function exportBackup() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: `saimoon-backup-${today()}.json` });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast('Backup file downloaded');
+}
+async function importBackup(e) {
+  const input = e.target, f = input.files[0];
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (!Array.isArray(data.entries) || !Array.isArray(data.people)) throw new Error('invalid');
+    if (!confirm('Add this backup to your data? Records with the same id will be updated.')) return;
+    const ops = [
+      ...(data.people || []).map(rec => ({ name: 'people', id: rec.id, rec })),
+      ...(data.entries || []).map(rec => ({ name: 'entries', id: rec.id, rec })),
+      ...(data.tasks || []).map(rec => ({ name: 'tasks', id: rec.id, rec })),
+    ];
+    commit(ops);
+    if (data.settings) { db.settings = { ...db.settings, ...data.settings }; saveSettings(); applyTheme(); }
+    toast('Backup restored');
+  } catch (err) {
+    toast('This is not a valid Saimoon / Hisab backup file');
+  } finally {
+    input.value = '';
+  }
+}
+function wipeAll() {
+  const ops = [
+    ...db.entries.map(x => ({ name: 'entries', id: x.id, del: true })),
+    ...db.people.map(x => ({ name: 'people', id: x.id, del: true })),
+    ...db.tasks.map(x => ({ name: 'tasks', id: x.id, del: true })),
+  ];
+  commit(ops);
+  db.entries = []; db.people = []; db.tasks = [];
+}
+
+/* ---------- navigation & refresh ---------- */
+function setTab(t) {
+  ui.tab = t;
+  $$('.view').forEach(v => { v.hidden = v.id !== 'view-' + t; });
+  $$('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.val === t));
+  $('main').scrollTop = 0;
+  refreshAll();
+}
+function refreshAll() {
+  renderHome(); renderDues(); renderTasks(); renderStats(); renderSettings(); renderReminders();
+  if (ui.currentPerson && !$('#sheetPerson').hidden) openPerson(ui.currentPerson);
+}
+
+/* ---------- click router ---------- */
+function onAction(e) {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const a = el.dataset.action, id = el.dataset.id, val = el.dataset.val;
+  switch (a) {
+    case 'tab': setTab(val); break;
+    case 'period': ui.period = val; renderHome(); break;
+    case 'shift-month': ui.month = shiftMonth(ui.month, +el.dataset.delta); renderHome(); break;
+    case 'filter': ui.filter = val; renderHome(); break;
+    case 'new-entry': openEntry(); break;
+    case 'edit-entry': openEntry({ entry: db.entries.find(x => x.id === id) }); break;
+    case 'delete-entry': deleteEntry(); break;
+    case 'open-person': openPerson(id); break;
+    case 'add-person': openPersonForm(null); break;
+    case 'edit-person': openPersonForm(ui.currentPerson); break;
+    case 'delete-person': deletePerson(ui.currentPerson); break;
+    case 'person-entry': openEntry({ type: val, personId: ui.currentPerson }); break;
+    case 'task-view': ui.taskView = val; renderTasks(); break;
+    case 'task-toggle': {
+      const t = db.tasks.find(x => x.id === id);
+      if (t) { put('tasks', { ...t, done: !t.done }); renderTasks(); }
+      break;
+    }
+    case 'task-del':
+      if (confirm('Delete this task?')) { drop('tasks', id); renderTasks(); }
+      break;
+    case 'stat-shift': ui.statMonth = shiftMonth(ui.statMonth, +el.dataset.delta); renderStats(); break;
+    case 'open-reminders': renderReminders(); openSheet('sheetRemind'); break;
+    case 'add-cat': {
+      const v = $('#newCatIn').value.trim();
+      if (v && !db.settings.expenseCats.includes(v)) {
+        db.settings.expenseCats.push(v);
+        saveSettings();
+      }
+      $('#newCatIn').value = '';
+      renderSettings();
+      break;
+    }
+    case 'cat-del':
+      db.settings.expenseCats = db.settings.expenseCats.filter(c => c !== val);
+      saveSettings(); renderSettings();
+      break;
+    case 'export': exportBackup(); break;
+    case 'sign-out': signOut(auth).catch(() => toast('Sign out হয়নি')); break;
+    case 'clear-all':
+      if (confirm('Delete ALL data from your account? Export a backup first. This cannot be undone.')) {
+        wipeAll();
+        db.settings = defaultDB().settings;
+        saveSettings(); applyTheme(); refreshAll(); toast('All data deleted');
+      }
+      break;
+    case 'close-sheet': {
+      const sh = el.closest('.sheet');
+      if (sh) closeSheet(sh.id);
+      break;
+    }
+    case 'close-all': closeAll(); break;
+  }
+}
+
+/* ---------- form handlers ---------- */
+$('#entryForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const amount = parseFloat($('#eAmount').value);
+  if (!(amount > 0)) return toast('Enter a valid amount');
+  const date = $('#eDate').value;
+  if (!date) return toast('Pick a date');
+  const due = DUE_TYPES.includes(curType);
+  let personId = $('#ePerson').value;
+  if (personId === '__new') {
+    const name = $('#npName').value.trim();
+    if (!name) return toast('Enter the new person’s name');
+    const p = { id: uid(), name, phone: $('#npPhone').value.trim(), createdAt: Date.now() };
+    put('people', p);
+    personId = p.id;
+  }
+  if (due && !personId) return toast('Select a person for dues / debt');
+  const prev = ui.editingEntry ? db.entries.find(x => x.id === ui.editingEntry) : null;
+  const rec = {
+    ...(prev || {}),
+    id: prev ? prev.id : uid(),
+    createdAt: prev ? (prev.createdAt || Date.now()) : Date.now(),
+    type: curType,
+    amount: Math.round(amount * 100) / 100,
+    date,
+    time: $('#eTime').value || '',
+    category: due ? '' : $('#eCat').value,
+    personId: personId || null,
+    note: $('#eNote').value.trim(),
+  };
+  put('entries', rec);
+  closeSheet('sheetEntry');
+  toast('Saved');
+  refreshAll();
+});
+
+$('#personForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#pfName').value.trim();
+  if (!name) return toast('Enter a name');
+  const phone = $('#pfPhone').value.trim();
+  const existing = ui.editingPerson ? personById(ui.editingPerson) : null;
+  const rec = { ...(existing || {}), id: existing ? existing.id : uid(), name, phone, createdAt: existing ? (existing.createdAt || Date.now()) : Date.now() };
+  put('people', rec);
+  closeSheet('sheetPersonForm');
+  toast('Saved');
+  refreshAll();
+  if (existing) openPerson(existing.id);
+});
+
+$('#taskForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = $('#taskTitle').value.trim();
+  if (!title) return;
+  put('tasks', { id: uid(), title, due: $('#taskDue').value || '', done: false, createdAt: Date.now() });
+  $('#taskTitle').value = '';
+  $('#taskDue').value = '';
+  renderTasks();
+});
+
+$('#duesSearch').addEventListener('input', e => { ui.dueSearch = e.target.value; renderDues(); });
+$('#typeGrid').addEventListener('click', e => {
+  const b = e.target.closest('button[data-type]');
+  if (b) setType(b.dataset.type);
+});
+$('#ePerson').addEventListener('change', () => {
+  $('#newPersonWrap').hidden = $('#ePerson').value !== '__new';
+});
+$('#themeSel').addEventListener('change', e => {
+  db.settings.theme = e.target.value; saveSettings(); applyTheme();
+});
+$('#currencyIn').addEventListener('change', e => {
+  db.settings.currency = e.target.value.trim() || '৳'; saveSettings(); refreshAll();
+});
+$('#importFile').addEventListener('change', importBackup);
+document.addEventListener('click', onAction);
+
+/* ---------- start ---------- */
+// replace the placeholder icons with the line-icon drawings
+$$('[data-i]').forEach(el => { el.outerHTML = ic(el.dataset.i, el.dataset.c || ''); });
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+applyTheme();
+setTab('home');
+
+/* offline support: register the service worker (needs https or localhost) */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
