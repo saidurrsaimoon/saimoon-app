@@ -1,5 +1,5 @@
 /* Saimoon service worker: caches the app and the Firebase SDK so everything works with no internet. */
-const CACHE = 'saimoon-v6';
+const CACHE = 'saimoon-v7';
 const ASSETS = [
   './',
   './index.html',
