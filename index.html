@@ -66,7 +66,7 @@ i{display:inline-block;font-style:normal;line-height:0}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 
 /* login */
-.login{position:fixed;inset:0;z-index:90;display:flex;padding:24px 20px;color:#fff;overflow-y:auto;background:radial-gradient(120% 70% at 50% -10%,#3a5fa8 0%,#1a3163 48%,#0f1d3d 100%)}
+.login{position:fixed;inset:0;z-index:90;display:flex;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));color:#fff;overflow-y:auto;background:radial-gradient(120% 70% at 50% -10%,#3a5fa8 0%,#1a3163 48%,#0f1d3d 100%)}
 .login-card{width:100%;max-width:390px;margin:auto}
 .lang-pill{display:flex;gap:4px;background:rgba(255,255,255,.12);border-radius:999px;padding:4px;width:max-content;margin:0 auto 18px}
 .lang-pill button{border:0;background:transparent;color:rgba(255,255,255,.8);padding:7px 16px;border-radius:999px;font-weight:700;font-size:13.5px}
@@ -78,7 +78,9 @@ i{display:inline-block;font-style:normal;line-height:0}
 .login-sub{margin-top:6px;color:rgba(255,255,255,.75);font-size:14.5px}
 .login-panel{background:#fff;color:#16203a;border-radius:26px;padding:20px;box-shadow:0 24px 60px rgba(5,10,25,.45)}
 .login-panel .field{color:#6b7592;margin-bottom:14px;font-size:12.5px}
-.login-panel input{background:#f4f6fa;color:#16203a;border:1px solid #e3e7ef;border-radius:14px;padding:13px 14px 13px 42px;font-size:15px}
+.login-panel input{background:#f4f6fa;color:#16203a!important;-webkit-text-fill-color:#16203a!important;caret-color:#16203a;border:1px solid #e3e7ef;border-radius:14px;padding:13px 14px 13px 42px;font-size:15px;opacity:1}
+.login-panel input::placeholder{color:#252b3b!important;-webkit-text-fill-color:#252b3b!important;opacity:1}
+.login-panel input:-webkit-autofill,.login-panel input:-webkit-autofill:hover,.login-panel input:-webkit-autofill:focus{-webkit-text-fill-color:#16203a!important;box-shadow:0 0 0 1000px #f4f6fa inset;transition:background-color 9999s ease-out}
 .login-panel input:focus{border-color:#1a3163;background:#fff}
 #auPass{padding-right:46px}
 .in-wrap{position:relative;display:block;margin-top:6px}
@@ -116,7 +118,7 @@ i{display:inline-block;font-style:normal;line-height:0}
 
 /* app shell */
 .app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;position:relative}
-.top{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 8px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(16px + env(safe-area-inset-top)) 18px 8px}
 .brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:.2px}
 .logo{width:36px;height:36px;border-radius:12px;background:var(--primary);color:#fff;display:grid;place-items:center}
 .logo .mark-svg{width:22px;height:22px}
@@ -580,11 +582,6 @@ html[data-motion-theme="neoncity"] body::after,html[data-motion-theme="synthwave
         <button class="btn-primary" type="button" id="btnLinkEmail">Link email &amp; send verification</button>
         <p class="hint" id="linkEmailStatus"></p>
       </div>
-      <div class="card">
-        <h3>Data</h3>
-        
-        <p class="hint">Data Firebase-এ থাকে, তাই যেকোনো device-এ login করে পাবেন। Internet না থাকলেও চলে, সংযোগ ফিরলে নিজে থেকে sync হয়।</p>
-      </div>
     </section>
   </main>
 
@@ -850,11 +847,13 @@ function updateSyncStatus() {
   const states = Object.values(syncMeta);
   const pending = states.some(x => x && x.pending);
   const serverReady = states.length >= 5 && states.every(x => x && x.server);
-  const cacheOnly = states.some(x => x && !x.server);
+  const serverConfirmed = states.some(x => x && x.server);
   let state = 'connecting';
-  if (!navigator.onLine || (states.length && cacheOnly && !serverReady)) state = 'offline';
+  // WebView may report navigator.onLine=false even while Firebase is reachable.
+  // A server-backed snapshot is stronger evidence that the app is online.
+  if (!navigator.onLine && !serverConfirmed) state = 'offline';
   else if (pending) state = 'syncing';
-  else if (serverReady) state = 'synced';
+  else if (serverReady || serverConfirmed) state = 'synced';
   const words = {
     en: { connecting: 'Connecting', offline: 'Offline', syncing: 'Syncing', synced: 'Synced' },
     bn: { connecting: 'সংযোগ হচ্ছে', offline: 'অফলাইন', syncing: 'সিঙ্ক হচ্ছে', synced: 'সিঙ্ক হয়েছে' }
