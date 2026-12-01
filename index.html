@@ -244,6 +244,43 @@ input:focus,select:focus{border-color:var(--primary)}
 .cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;border:3px solid var(--card)}
 .photo-row{display:flex;flex-direction:column;align-items:center}
 .photo-actions{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+/* ---------- app-wide live / video-style themes ---------- */
+:root{--motion-speed:18s}
+body{position:relative;isolation:isolate;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;inset:-22%;z-index:-1;pointer-events:none;opacity:0;filter:blur(38px);transition:opacity .7s ease}
+body::before{background:radial-gradient(ellipse at 18% 28%,rgba(75,154,255,.32),transparent 34%),radial-gradient(ellipse at 78% 68%,rgba(155,92,255,.27),transparent 36%),radial-gradient(ellipse at 55% 8%,rgba(70,220,190,.18),transparent 30%);background-size:150% 150%;animation:scene-drift 24s ease-in-out infinite alternate}
+body::after{background:radial-gradient(circle at 30% 70%,rgba(255,255,255,.19) 0 2px,transparent 3px),radial-gradient(circle at 72% 32%,rgba(255,255,255,.16) 0 2px,transparent 3px),radial-gradient(circle at 88% 82%,rgba(255,255,255,.13) 0 2px,transparent 3px);background-size:170px 190px,230px 210px,270px 240px;animation:particle-drift 32s linear infinite}
+html[data-motion-theme]:not([data-motion-theme="off"]) body::before,html[data-motion-theme]:not([data-motion-theme="off"]) body::after{opacity:1}
+html[data-motion-theme="aurora"] body::before{background:radial-gradient(ellipse at 15% 30%,rgba(38,220,190,.38),transparent 38%),radial-gradient(ellipse at 78% 65%,rgba(126,91,255,.34),transparent 42%),radial-gradient(ellipse at 55% 8%,rgba(64,160,255,.28),transparent 35%);background-size:180% 180%}
+html[data-motion-theme="ocean"] body::before{background:radial-gradient(ellipse at 15% 75%,rgba(0,174,220,.34),transparent 42%),radial-gradient(ellipse at 85% 25%,rgba(25,100,220,.28),transparent 40%),linear-gradient(125deg,transparent,rgba(89,220,235,.12),transparent);background-size:180% 180%}
+html[data-motion-theme="nebula"] body::before{background:radial-gradient(ellipse at 20% 25%,rgba(156,86,255,.38),transparent 42%),radial-gradient(ellipse at 80% 75%,rgba(60,100,255,.34),transparent 42%),radial-gradient(ellipse at 55% 48%,rgba(255,80,180,.17),transparent 38%)}
+html[data-motion-theme="sunset"] body::before{background:radial-gradient(ellipse at 15% 80%,rgba(255,132,75,.35),transparent 42%),radial-gradient(ellipse at 85% 20%,rgba(255,85,130,.28),transparent 40%),radial-gradient(ellipse at 50% 50%,rgba(255,203,100,.18),transparent 45%)}
+html[data-motion-theme="bloom"] body::before{background:radial-gradient(ellipse at 15% 28%,rgba(255,100,160,.32),transparent 40%),radial-gradient(ellipse at 82% 72%,rgba(191,112,255,.29),transparent 42%),radial-gradient(ellipse at 55% 8%,rgba(255,190,205,.22),transparent 36%)}
+html[data-motion-theme="neon"] body::before{background:radial-gradient(ellipse at 12% 24%,rgba(0,245,220,.28),transparent 35%),radial-gradient(ellipse at 86% 70%,rgba(255,40,180,.27),transparent 38%),radial-gradient(ellipse at 50% 50%,rgba(90,90,255,.22),transparent 42%)}
+html[data-motion-theme="particles"] body::before{background:radial-gradient(ellipse at 20% 20%,rgba(80,160,255,.23),transparent 40%),radial-gradient(ellipse at 80% 80%,rgba(180,110,255,.22),transparent 42%)}
+@keyframes scene-drift{0%{transform:translate3d(-3%,1%,0) scale(1);background-position:0% 20%}50%{transform:translate3d(2%,-2%,0) scale(1.08);background-position:100% 80%}100%{transform:translate3d(-1%,3%,0) scale(1.02);background-position:30% 100%}}
+@keyframes particle-drift{from{transform:translate3d(-1%,0,0)}to{transform:translate3d(1%,-3%,0)}}
+.app{z-index:1;background:transparent}
+.card,.row,.btn-block,.btn-tile,.seg,.monthnav,.chip-btn,.tabbar,.sheet{backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+html[data-motion-theme]:not([data-motion-theme="off"]) .card{background:color-mix(in srgb,var(--card) 88%,transparent)}
+html[data-motion-theme]:not([data-motion-theme="off"]) .row{background:color-mix(in srgb,var(--card) 90%,transparent)}
+html[data-motion-theme]:not([data-motion-theme="off"]) .tabbar{background:color-mix(in srgb,var(--card) 91%,transparent)}
+.live-theme-panel{border:1px solid var(--line);border-radius:16px;padding:12px;margin:4px 0 2px;background:var(--bg);overflow:hidden}
+.live-theme-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.live-theme-heading b,.live-theme-heading small{display:block}
+.live-theme-heading b{font-size:14px}
+.live-theme-heading small{font-size:11.5px;color:var(--muted);margin-top:2px}
+.live-pulse{width:10px;height:10px;border-radius:50%;background:#23c78b;box-shadow:0 0 0 5px rgba(35,199,139,.13),0 0 16px rgba(35,199,139,.8);animation:pulse-dot 1.8s ease-in-out infinite}
+.live-preview{height:92px;border-radius:12px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;background:linear-gradient(120deg,#102b54,#443078,#087e8b);isolation:isolate}
+.live-preview::before{content:"";position:absolute;inset:-50%;z-index:-1;background:conic-gradient(from 0deg,transparent,#5eead4aa,#a78bfa99,transparent,#fb718599,transparent);filter:blur(16px);animation:preview-spin 9s linear infinite}
+.live-preview b{font-size:18px;letter-spacing:3px;text-shadow:0 2px 12px #0008}
+.live-preview small{font-size:9px;letter-spacing:2px;opacity:.8;margin-top:3px}
+.preview-orb{position:absolute;width:42px;height:42px;border-radius:50%;background:#ffffff20;filter:blur(2px);animation:orb-float 5s ease-in-out infinite alternate}
+.preview-orb.one{left:10%;top:10%}.preview-orb.two{right:13%;bottom:4%;width:58px;height:58px;animation-delay:-2s}.preview-orb.three{right:34%;top:-28px;width:32px;height:32px;animation-delay:-3s}
+@keyframes pulse-dot{50%{transform:scale(.82);box-shadow:0 0 0 8px rgba(35,199,139,.07),0 0 22px rgba(35,199,139,.9)}}
+@keyframes preview-spin{to{transform:rotate(360deg)}}
+@keyframes orb-float{to{transform:translate3d(14px,-9px,0) scale(1.18)}}
+@media(prefers-reduced-motion:reduce){body::before,body::after,.live-preview::before,.preview-orb,.live-pulse{animation:none!important}*{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -439,6 +476,22 @@ input:focus,select:focus{border-color:var(--primary)}
             <option value="system">System default</option><option value="light">Classic Light</option><option value="dark">Midnight</option><option value="ocean">Ocean Blue</option><option value="rose">Rose Pink</option><option value="lavender">Lavender</option><option value="forest">Forest Green</option><option value="sunset">Sunset</option><option value="mint">Soft Mint</option><option value="coffee">Coffee Cream</option><option value="royal">Royal Purple</option><option value="mono">Monochrome</option><option value="peach">Peach Glow</option>
           </select>
         </label>
+        <div class="live-theme-panel">
+          <div class="live-theme-heading"><span class="live-pulse"></span><div><b>Live / Video Theme</b><small>Animated backgrounds across the whole app</small></div></div>
+          <label class="field"><span>Choose moving style</span>
+            <select id="motionThemeSel">
+              <option value="off">Off — still background</option>
+              <option value="aurora">Aurora Flow</option>
+              <option value="ocean">Ocean Waves</option>
+              <option value="nebula">Galaxy / Nebula</option>
+              <option value="sunset">Sunset Motion</option>
+              <option value="bloom">Rose Bloom</option>
+              <option value="neon">Neon Pulse</option>
+              <option value="particles">Floating Particles</option>
+            </select>
+          </label>
+          <div class="live-preview"><span class="preview-orb one"></span><span class="preview-orb two"></span><span class="preview-orb three"></span><b>SAIMOON</b><small>LIVE BACKGROUND PREVIEW</small></div>
+        </div>
         <label class="field"><span>Currency symbol</span><input id="currencyIn" maxlength="6" /></label>
       </div>
       <div class="card">
@@ -1140,6 +1193,11 @@ function applyTheme() {
   const themes = ['light','dark','ocean','rose','lavender','forest','sunset','mint','coffee','royal','mono','peach'];
   if (themes.includes(t)) document.documentElement.setAttribute('data-theme', t);
   else document.documentElement.removeAttribute('data-theme');
+  const motion = db.settings.motionTheme || 'off';
+  if (['off','aurora','ocean','nebula','sunset','bloom','neon','particles'].includes(motion)) {
+    if (motion === 'off') document.documentElement.removeAttribute('data-motion-theme');
+    else document.documentElement.setAttribute('data-motion-theme', motion);
+  } else document.documentElement.removeAttribute('data-motion-theme');
 }
 function openSheet(id) { $('#' + id).hidden = false; $('#overlay').hidden = false; }
 function closeSheet(id) {
@@ -1538,6 +1596,7 @@ function renderSettings() {
   $('#appLangSel').value = uiLang;
   $('#linkEmailCard').hidden = !!(currentUser && currentUser.email);
   $('#themeSel').value = db.settings.theme;
+  $('#motionThemeSel').value = db.settings.motionTheme || 'off';
   $('#currencyIn').value = db.settings.currency;
   const chips = (list, kind) => list.map(c =>
     `<span class="chip">${esc(c)}<button type="button" data-action="cat-del" data-kind="${kind}" data-val="${esc(c)}" aria-label="Remove ${esc(c)}">${ic('x', 'xs')}</button></span>`
@@ -1688,6 +1747,9 @@ $('#ePerson').addEventListener('change', () => {
 $('#appLangSel').addEventListener('change', e => { applyLang(e.target.value); renderSettings(); applyAppTranslations(); });
 $('#themeSel').addEventListener('change', e => {
   db.settings.theme = e.target.value; saveSettings(); applyTheme();
+});
+$('#motionThemeSel').addEventListener('change', e => {
+  db.settings.motionTheme = e.target.value; saveSettings(); applyTheme();
 });
 $('#currencyIn').addEventListener('change', e => {
   db.settings.currency = e.target.value.trim() || '৳'; saveSettings(); refreshAll();
