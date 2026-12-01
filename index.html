@@ -298,7 +298,12 @@ input:focus,select:focus{border-color:var(--primary)}
         <button type="button" class="active" id="tabLogin">Log in</button>
         <button type="button" id="tabSignup">Sign up</button>
       </div>
+      <div class="auth-tabs" id="authMethodTabs">
+        <button type="button" class="active" id="methodEmail">Email</button>
+        <button type="button" id="methodPhone">Phone / OTP</button>
+      </div>
       <form id="authForm" novalidate>
+        <div id="emailAuthFields">
         <label class="field signup-only" hidden><span data-t="name"></span>
           <span class="in-wrap"><span class="in-ic"><i data-i="user" data-c="xs"></i></span><input id="auName" autocomplete="name" maxlength="60" /></span></label>
         <label class="field"><span data-t="email"></span>
@@ -308,6 +313,16 @@ input:focus,select:focus{border-color:var(--primary)}
         <p class="auth-hint signup-only" data-t="pwHint" hidden></p>
         <button class="btn-full" type="submit" id="authSubmit">Log in</button>
         <button class="link-btn" type="button" id="btnForgot" data-t="forgot"></button>
+        </div>
+        <div id="phoneAuthFields" hidden>
+          <label class="field"><span data-t="phoneNumber">Phone number (+880...)</span>
+            <span class="in-wrap"><span class="in-ic"><i data-i="phone" data-c="xs"></i></span><input id="auPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+8801XXXXXXXXX"></span></label>
+          <button class="btn-full" type="button" id="btnSendOtp">Send OTP</button>
+          <label class="field" id="otpWrap" hidden><span>6-digit OTP</span>
+            <span class="in-wrap"><span class="in-ic"><i data-i="lock" data-c="xs"></i></span><input id="auOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></span></label>
+          <button class="btn-full" type="button" id="btnVerifyOtp" hidden>Verify OTP &amp; continue</button>
+          <div id="recaptcha-container"></div>
+        </div>
       </form>
       <div class="or"><span data-t="or"></span></div>
       <button class="btn-google" id="btnLogin" type="button" data-t="google"></button>
@@ -412,6 +427,9 @@ input:focus,select:focus{border-color:var(--primary)}
       <button class="btn-block" type="button" data-action="sign-out"><i data-i="logout" data-c="xs"></i>Sign out</button>
       <div class="card">
         <h3>Preferences</h3>
+        <label class="field"><span>Language / ভাষা</span>
+          <select id="appLangSel"><option value="en">English</option><option value="bn">বাংলা</option></select>
+        </label>
         <label class="field"><span>Theme</span>
           <select id="themeSel">
             <option value="system">System default</option>
@@ -436,6 +454,23 @@ input:focus,select:focus{border-color:var(--primary)}
           <button class="btn-sm" type="button" data-action="add-inc-cat">Add</button>
         </div>
         <div id="incCatChips"></div>
+      </div>
+      <div class="card" id="linkPhoneCard">
+        <h3 id="linkPhoneTitle">Add a recovery phone</h3>
+        <p class="hint">Link a verified phone number so you can recover this account if you forget the email address.</p>
+        <label class="field"><span>Phone number (+880...)</span><input id="linkPhone" type="tel" inputmode="tel" placeholder="+8801XXXXXXXXX"></label>
+        <button class="btn-sm" type="button" id="btnLinkPhoneOtp">Send phone OTP</button>
+        <label class="field" id="linkPhoneOtpWrap" hidden><span>6-digit OTP</span><input id="linkPhoneOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+        <button class="btn-primary" type="button" id="btnConfirmLinkPhone" hidden>Verify &amp; link phone</button>
+        <p class="hint" id="linkPhoneStatus"></p>
+      </div>
+      <div class="card" id="linkEmailCard">
+        <h3 id="linkEmailTitle">Add email to your account</h3>
+        <p class="hint" id="linkEmailHint">Phone-only accounts should add and verify an email for recovery if the phone number is lost.</p>
+        <label class="field"><span>Email address</span><input id="linkEmail" type="email" autocomplete="email" placeholder="name@example.com"></label>
+        <label class="field"><span>Password (at least 6 characters)</span><input id="linkEmailPass" type="password" autocomplete="new-password"></label>
+        <button class="btn-primary" type="button" id="btnLinkEmail">Link email &amp; send verification</button>
+        <p class="hint" id="linkEmailStatus"></p>
       </div>
       <div class="card">
         <h3>Data</h3>
@@ -601,7 +636,8 @@ input:focus,select:focus{border-color:var(--primary)}
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {
   getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut,
-  createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, updateProfile
+  createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, updateProfile,
+  RecaptchaVerifier, signInWithPhoneNumber, linkWithPhoneNumber, linkWithCredential, EmailAuthProvider
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
@@ -798,7 +834,7 @@ const I18N = {
     google: 'Continue with Google', login: 'Log in', createAcc: 'Create account',
     nameReq: 'Enter your name.', emailReq: 'Enter your email.', passReq: 'Enter your password.',
     pwShort: 'Password must be at least 6 characters.', emailFirst: 'Enter your email first, then tap again.',
-    resetSent: 'Password reset link sent. Check your email.',
+    resetSent: 'Password reset link sent. Check your email.', phoneNumber: 'Phone number (+880...)',
   },
   bn: {
     tagline: 'প্রতিটি টাকার হিসাব, প্রতিদিন', name: 'আপনার নাম', email: 'ইমেল', password: 'পাসওয়ার্ড',
@@ -843,6 +879,10 @@ let uiLang = 'en';
 try { uiLang = localStorage.getItem('saimoon.lang') === 'bn' ? 'bn' : 'en'; } catch (_) {}
 const tr = k => I18N[uiLang][k];
 let authMode = 'login';
+let authMethod = 'email';
+let phoneConfirmation = null;
+let phoneLinkConfirmation = null;
+let recaptchaVerifier = null;
 let busy = false;
 let pendingPhoto;   // undefined = keep current, '' = remove, data URL = new photo
 
@@ -873,6 +913,58 @@ function applyLang(l) {
   $('#langBn').classList.toggle('active', uiLang === 'bn');
   $('#langEn').classList.toggle('active', uiLang === 'en');
   updateSubmitLabel();
+  $('#methodEmail').textContent = uiLang === 'bn' ? 'ইমেল' : 'Email';
+  $('#methodPhone').textContent = uiLang === 'bn' ? 'ফোন / OTP' : 'Phone / OTP';
+  $('#btnSendOtp').textContent = uiLang === 'bn' ? 'OTP পাঠান' : 'Send OTP';
+  $('#btnVerifyOtp').textContent = uiLang === 'bn' ? 'OTP যাচাই করে চালু করুন' : 'Verify OTP & continue';
+}
+
+const APP_BN = {
+  'Home':'হোম','Email':'ইমেল','Phone / OTP':'ফোন / OTP','Dues':'বাকি','Tasks':'কাজ','Stats':'পরিসংখ্যান','Today':'আজ','Month':'মাস','Total':'মোট',
+  'Income':'আয়','Expense':'খরচ','Remaining':'অবশিষ্ট','All':'সব','Dues / Debt':'পাওনা / দেনা',
+  'Dues (they owe)':'পাওনা (তারা দেবে)','Debt (you owe)':'দেনা (আপনি দেবেন)','People':'ব্যক্তি',
+  'Search name or phone…':'নাম বা ফোন খুঁজুন…','Person':'ব্যক্তি','Ongoing':'চলমান','Completed':'সম্পন্ন',
+  'Add':'যোগ করুন','New task…':'নতুন কাজ…','Expense by category':'খরচের বিভাগ','Last 6 months':'গত ৬ মাস',
+  'All time':'সর্বমোট','Preferences':'পছন্দসমূহ','Theme':'থিম','System default':'সিস্টেম অনুযায়ী',
+  'Light':'লাইট','Dark':'ডার্ক','Language / ভাষা':'ভাষা','Currency symbol':'মুদ্রার চিহ্ন',
+  'Expense categories':'খরচের বিভাগ','Income categories':'আয়ের বিভাগ','New category':'নতুন বিভাগ',
+  'New income category':'নতুন আয়ের বিভাগ','Data':'ডেটা','Edit profile':'প্রোফাইল সম্পাদনা',
+  'Sign out':'লগ আউট','Track every taka, every day':'প্রতিদিনের প্রতিটি টাকার হিসাব',
+  'Lend':'ধার দিয়েছি','Borrow':'ধার নিয়েছি','Collect':'ফেরত পেয়েছি','Repay':'ফেরত দিয়েছি',
+  'Amount':'পরিমাণ','Date':'তারিখ','Time':'সময়','Category':'বিভাগ','Person (optional)':'ব্যক্তি (ঐচ্ছিক)',
+  'Person *':'ব্যক্তি *','Note':'নোট','Optional':'ঐচ্ছিক','Save':'সংরক্ষণ','Cancel':'বাতিল',
+  'Delete':'মুছুন','History':'ইতিহাস','Name':'নাম','Phone (optional)':'ফোন (ঐচ্ছিক)',
+  'Upload photo':'ছবি আপলোড','Remove':'সরান','Email address':'ইমেল ঠিকানা',
+  'Password (at least 6 characters)':'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)',
+  'Add email to your account':'অ্যাকাউন্টে ইমেল যুক্ত করুন',
+  'Phone-only accounts should add and verify an email for recovery if the phone number is lost.':'ফোন নম্বর হারিয়ে গেলে অ্যাকাউন্ট ফিরে পেতে ইমেল যুক্ত ও যাচাই করুন।',
+  'Link email & send verification':'ইমেল যুক্ত করে যাচাইকরণ পাঠান','Reminders':'রিমাইন্ডার',
+  'People who still owe you money.':'যাদের কাছে আপনার টাকা পাওনা আছে।','Edit entry':'এন্ট্রি সম্পাদনা',
+  'New entry':'নতুন এন্ট্রি','No people yet':'এখনো কাউকে যোগ করা হয়নি',
+  'Tap "Person" to start tracking dues and debts':'পাওনা ও দেনার হিসাব রাখতে ব্যক্তি যোগ করুন',
+  'No ongoing tasks':'কোনো চলমান কাজ নেই','Nothing completed yet':'এখনো কোনো কাজ সম্পন্ন হয়নি',
+  'Add a task above':'উপরে নতুন কাজ যোগ করুন','No expenses this month':'এই মাসে কোনো খরচ নেই',
+  'No entries yet':'এখনো কোনো হিসাব নেই','No phone saved':'ফোন নম্বর সংরক্ষিত নেই',
+  'They owe you':'তারা আপনাকে দেবে','You owe them':'আপনি তাদের দেবেন','All settled':'সব হিসাব মিটে গেছে',
+  'Owes you':'আপনার কাছে পাওনা','you owe':'আপনার দেনা','Settled':'মিটে গেছে',
+  'Profile saved':'প্রোফাইল সংরক্ষিত হয়েছে','Nobody owes you right now':'এই মুহূর্তে কারও কাছে পাওনা নেই',
+  'Total income':'মোট আয়','Total expense':'মোট খরচ','Net savings':'নিট সঞ্চয়',
+  'Dues (they owe you)':'পাওনা (তারা দেবে)','Debt (you owe)':'দেনা (আপনি দেবেন)'
+};
+function applyAppTranslations() {
+  const dict = uiLang === 'bn' ? APP_BN : Object.fromEntries(Object.entries(APP_BN).map(([a,b]) => [b,a]));
+  const walker = document.createTreeWalker(document.querySelector('.app'), NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    const raw = node.nodeValue;
+    const trimmed = raw.trim();
+    if (dict[trimmed]) node.nodeValue = raw.replace(trimmed, dict[trimmed]);
+  }
+  document.querySelectorAll('.app input[placeholder], .app button[aria-label]').forEach(el => {
+    const attr = el.hasAttribute('placeholder') ? 'placeholder' : 'aria-label';
+    const v = el.getAttribute(attr);
+    if (dict[v]) el.setAttribute(attr, dict[v]);
+  });
 }
 function setAuthMode(m) {
   authMode = m;
@@ -885,6 +977,29 @@ function setAuthMode(m) {
   setLoginMsg('');
 }
 
+
+function setAuthMethod(method) {
+  authMethod = method === 'phone' ? 'phone' : 'email';
+  $('#methodEmail').classList.toggle('active', authMethod === 'email');
+  $('#methodPhone').classList.toggle('active', authMethod === 'phone');
+  $('#emailAuthFields').hidden = authMethod !== 'email';
+  $('#phoneAuthFields').hidden = authMethod !== 'phone';
+  setLoginMsg('');
+}
+function normalizePhone(value) {
+  let n = value.replace(/[^\d+]/g, '');
+  if (n.startsWith('01')) n = '+88' + n;
+  else if (n.startsWith('880')) n = '+' + n;
+  return n;
+}
+function getRecaptcha() {
+  if (!recaptchaVerifier) {
+    recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+      size: 'invisible',
+      callback: () => {}
+    });  }
+  return recaptchaVerifier;
+}
 /* profile helpers */
 function profileRef() { return doc(fdb, 'users', currentUser.uid, 'meta', 'profile'); }
 function setAvatar(el, name, photo) {
@@ -895,7 +1010,7 @@ function renderAccount() {
   const p = db.profile || {};
   const name = p.name || currentUser.displayName || (currentUser.email || '').split('@')[0] || 'Saimoon user';
   $('#accName').textContent = name;
-  $('#accEmail').textContent = currentUser.email || '';
+  $('#accEmail').textContent = currentUser.email || currentUser.phoneNumber || '';
   setAvatar($('#accAvatar'), name, p.photo);
 }
 function fileToAvatar(file) {
@@ -938,6 +1053,39 @@ $('#btnEye').addEventListener('click', () => {
   const show = inp.type === 'password';
   inp.type = show ? 'text' : 'password';
   $('#btnEye').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+});
+
+
+$('#methodEmail').addEventListener('click', () => setAuthMethod('email'));
+$('#methodPhone').addEventListener('click', () => setAuthMethod('phone'));
+$('#btnSendOtp').addEventListener('click', async () => {
+  if (busy) return;
+  const phone = normalizePhone($('#auPhone').value.trim());
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) return setLoginMsg(uiLang === 'bn' ? 'সঠিক country code-সহ ফোন নম্বর লিখুন।' : 'Enter a valid phone number with country code.');
+  setBusy(true);
+  try {
+    phoneConfirmation = await signInWithPhoneNumber(auth, phone, getRecaptcha());
+    $('#otpWrap').hidden = false;
+    $('#btnVerifyOtp').hidden = false;
+    $('#btnSendOtp').textContent = uiLang === 'bn' ? 'আবার OTP পাঠান' : 'Resend OTP';
+    setLoginMsg(uiLang === 'bn' ? 'OTP পাঠানো হয়েছে। SMS দেখুন।' : 'OTP sent. Check your SMS.', true);
+  } catch (err) {
+    if (recaptchaVerifier) { try { await recaptchaVerifier.clear(); } catch (_) {} recaptchaVerifier = null; }
+    setLoginMsg(loginError(err));
+  } finally { setBusy(false); }
+});
+$('#btnVerifyOtp').addEventListener('click', async () => {
+  if (!phoneConfirmation) return setLoginMsg(uiLang === 'bn' ? 'আগে OTP পাঠান।' : 'Send an OTP first.');
+  const code = $('#auOtp').value.trim();
+  if (!/^\d{6}$/.test(code)) return setLoginMsg(uiLang === 'bn' ? '৬ সংখ্যার OTP লিখুন।' : 'Enter the 6-digit OTP.');
+  setBusy(true);
+  try {
+    await phoneConfirmation.confirm(code);
+    phoneConfirmation = null;
+    $('#auOtp').value = '';
+    setLoginMsg('');
+  } catch (err) { setLoginMsg(loginError(err)); }
+  finally { setBusy(false); }
 });
 
 $('#authForm').addEventListener('submit', async e => {
@@ -993,7 +1141,55 @@ $('#btnLogin').addEventListener('click', async () => {
     setBusy(false);
   }
 });
+
 getRedirectResult(auth).catch(e => setLoginMsg(loginError(e)));
+
+$('#btnLinkPhoneOtp').addEventListener('click', async () => {
+  const user = auth.currentUser;
+  const phone = normalizePhone($('#linkPhone').value.trim());
+  const status = $('#linkPhoneStatus');
+  if (!user) return;
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) { status.textContent = uiLang === 'bn' ? 'সঠিক country code-সহ ফোন নম্বর লিখুন।' : 'Enter a valid phone number with country code.'; return; }
+  try {
+    phoneLinkConfirmation = await linkWithPhoneNumber(user, phone, getRecaptcha());
+    $('#linkPhoneOtpWrap').hidden = false;
+    $('#btnConfirmLinkPhone').hidden = false;
+    status.textContent = uiLang === 'bn' ? 'OTP পাঠানো হয়েছে। SMS দেখুন।' : 'OTP sent. Check your SMS.';
+  } catch (err) {
+    if (recaptchaVerifier) { try { await recaptchaVerifier.clear(); } catch (_) {} recaptchaVerifier = null; }
+    status.textContent = loginError(err);
+  }
+});
+$('#btnConfirmLinkPhone').addEventListener('click', async () => {
+  const status = $('#linkPhoneStatus');
+  const code = $('#linkPhoneOtp').value.trim();
+  if (!phoneLinkConfirmation || !/^\d{6}$/.test(code)) { status.textContent = uiLang === 'bn' ? 'সঠিক ৬ সংখ্যার OTP লিখুন।' : 'Enter the 6-digit OTP.'; return; }
+  try {
+    await phoneLinkConfirmation.confirm(code);
+    phoneLinkConfirmation = null;
+    status.textContent = uiLang === 'bn' ? 'ফোন নম্বর যাচাই করে যুক্ত করা হয়েছে।' : 'Phone number verified and linked.';
+    renderSettings(); renderAccount();
+  } catch (err) { status.textContent = loginError(err); }
+});
+
+$('#btnLinkEmail').addEventListener('click', async () => {
+  const user = auth.currentUser;
+  const email = $('#linkEmail').value.trim();
+  const password = $('#linkEmailPass').value;
+  const status = $('#linkEmailStatus');
+  if (!user) return;
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.textContent = uiLang === 'bn' ? 'সঠিক ইমেল লিখুন।' : 'Enter a valid email address.'; return; }
+  if (password.length < 6) { status.textContent = uiLang === 'bn' ? 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।' : 'Password must be at least 6 characters.'; return; }
+  try {
+    const credential = EmailAuthProvider.credential(email, password);
+    await linkWithCredential(user, credential);
+    await sendEmailVerification(auth.currentUser);
+    status.textContent = uiLang === 'bn' ? 'ইমেল যুক্ত হয়েছে। Verification link-টি ইমেলে পাঠানো হয়েছে।' : 'Email linked. A verification link has been sent.';
+    $('#linkEmailPass').value = '';
+    renderAccount();
+  } catch (err) { status.textContent = loginError(err); }
+});
+
 
 $('#pfProfName').addEventListener('input', refreshProfilePreview);
 $('#pfPhotoFile').addEventListener('change', async e => {
@@ -1436,6 +1632,9 @@ function renderStats() {
 
 /* ---------- MORE / SETTINGS ---------- */
 function renderSettings() {
+  $('#appLangSel').value = uiLang;
+  $('#linkEmailCard').hidden = !!(currentUser && currentUser.email);
+  $('#linkPhoneCard').hidden = !!(currentUser && currentUser.phoneNumber);
   $('#themeSel').value = db.settings.theme;
   $('#currencyIn').value = db.settings.currency;
   const chips = (list, kind) => list.map(c =>
@@ -1469,6 +1668,7 @@ function setTab(t) {
 }
 function refreshAll() {
   renderHome(); renderDues(); renderTasks(); renderStats(); renderSettings(); renderReminders();
+  applyAppTranslations();
   if (ui.currentPerson && !$('#sheetPerson').hidden) openPerson(ui.currentPerson);
 }
 
@@ -1583,6 +1783,7 @@ $('#typeGrid').addEventListener('click', e => {
 $('#ePerson').addEventListener('change', () => {
   $('#newPersonWrap').hidden = $('#ePerson').value !== '__new';
 });
+$('#appLangSel').addEventListener('change', e => { applyLang(e.target.value); renderSettings(); applyAppTranslations(); });
 $('#themeSel').addEventListener('change', e => {
   db.settings.theme = e.target.value; saveSettings(); applyTheme();
 });
