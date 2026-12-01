@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a3163">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Saimoon">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Saimoon</title>
+<style>
+:root{
+  --bg:#f2f4f8;--card:#ffffff;--text:#16203a;--muted:#78829a;--line:#e3e7ef;
+  --primary:#1a3163;--primary-soft:#e6ebf6;
+  --green:#14975a;--green-soft:#e5f5ec;
+  --red:#e0474c;--red-soft:#fcebeb;
+  --shadow:0 2px 12px rgba(16,24,40,.06);--r:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0d1220;--card:#151d2e;--text:#e9eef8;--muted:#8d97ad;--line:#243049;--primary:#4f74cc;--primary-soft:#1a2947;--green-soft:#11301f;--red-soft:#3a1719;--shadow:none}
+}
+:root[data-theme="dark"]{--bg:#0d1220;--card:#151d2e;--text:#e9eef8;--muted:#8d97ad;--line:#243049;--primary:#4f74cc;--primary-soft:#1a2947;--green-soft:#11301f;--red-soft:#3a1719;--shadow:none}
+
+[hidden]{display:none!important}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;color:var(--text);font-size:15px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+i{display:inline-block;font-style:normal;line-height:0}
+
+/* icons */
+.ico-s{width:20px;height:20px;flex:none;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ico-s.xs{width:16px;height:16px;stroke-width:2.1}
+.ico-s.lg{width:26px;height:26px;stroke-width:2.2}
+.mark-svg{width:22px;height:22px;flex:none;fill:none;color:inherit}
+
+/* full-screen splash */
+.splash{position:fixed;inset:0;z-index:100;background:#1a3163;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity .5s ease,visibility .5s}
+.splash.gone{opacity:0;visibility:hidden;pointer-events:none}
+.stage{position:relative;width:250px;height:250px;display:grid;place-items:center}
+.halo{position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.22) 0 1px,transparent 1px 7px);-webkit-mask-image:radial-gradient(circle,#000 30%,transparent 70%);mask-image:radial-gradient(circle,#000 30%,transparent 70%);animation:fadein 1s ease both}
+.splash-mark{width:104px;height:104px;color:#fff;position:relative;animation:rise .8s ease-out both;filter:drop-shadow(0 6px 18px rgba(0,0,0,.25))}
+.splash-name{margin-top:36px;font-size:40px;font-weight:800;letter-spacing:.6px;text-shadow:0 3px 14px rgba(0,0,0,.28);animation:rise .8s .15s ease-out both}
+.splash-tag{margin-top:10px;font-size:15px;letter-spacing:.4px;color:rgba(255,255,255,.8);animation:rise .8s .3s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* login */
+.login{position:fixed;inset:0;z-index:90;display:flex;padding:24px 20px;color:#fff;overflow-y:auto;background:radial-gradient(120% 70% at 50% -10%,#3a5fa8 0%,#1a3163 48%,#0f1d3d 100%)}
+.login-card{width:100%;max-width:390px;margin:auto}
+.lang-pill{display:flex;gap:4px;background:rgba(255,255,255,.12);border-radius:999px;padding:4px;width:max-content;margin:0 auto 18px}
+.lang-pill button{border:0;background:transparent;color:rgba(255,255,255,.8);padding:7px 16px;border-radius:999px;font-weight:700;font-size:13.5px}
+.lang-pill button.active{background:#fff;color:#1a3163}
+.login-brand{text-align:center;margin-bottom:22px}
+.login-mark{width:76px;height:76px;margin:0 auto 14px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.login-mark .mark-svg{width:46px;height:46px}
+.login h2{font-size:30px;font-weight:800;letter-spacing:.5px}
+.login-sub{margin-top:6px;color:rgba(255,255,255,.75);font-size:14.5px}
+.login-panel{background:#fff;color:#16203a;border-radius:26px;padding:20px;box-shadow:0 24px 60px rgba(5,10,25,.45)}
+.login-panel .field{color:#6b7592;margin-bottom:14px;font-size:12.5px}
+.login-panel input{background:#f4f6fa;color:#16203a;border:1px solid #e3e7ef;border-radius:14px;padding:13px 14px 13px 42px;font-size:15px}
+.login-panel input:focus{border-color:#1a3163;background:#fff}
+#auPass{padding-right:46px}
+.in-wrap{position:relative;display:block;margin-top:6px}
+.in-ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#8a93ab;line-height:0;pointer-events:none}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;color:#8a93ab;display:grid;place-items:center;border-radius:10px;padding:0}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f0f3f9;border-radius:16px;padding:4px;margin-bottom:18px}
+.auth-tabs button{border:0;background:transparent;color:#6b7592;padding:11px;border-radius:12px;font-weight:700;font-size:14.5px}
+.auth-tabs button.active{background:#1a3163;color:#fff;box-shadow:0 6px 16px rgba(26,49,99,.3)}
+.login-panel .btn-full{width:100%;margin-top:6px;padding:14px;border-radius:14px;background:linear-gradient(180deg,#24427f,#1a3163);color:#fff;font-size:15.5px;font-weight:800;box-shadow:0 10px 22px rgba(26,49,99,.28)}
+.login-panel .btn-full:disabled,.btn-google:disabled{opacity:.6}
+.auth-hint{font-size:12px;color:#6b7592;margin:-4px 2px 4px}
+.link-btn{display:block;width:100%;margin-top:12px;border:0;background:none;color:#1a3163;font-weight:700;font-size:14px;padding:6px}
+.or{display:flex;align-items:center;gap:12px;color:#8a93ab;font-size:12.5px;margin:16px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:#e3e7ef}
+.btn-google{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#16203a;border:1px solid #e3e7ef;border-radius:14px;padding:13px;font-weight:700;font-size:15px}
+.login-msg{min-height:18px;margin-top:12px;font-size:13px;color:#d6343a;line-height:1.4;text-align:center}
+.login-msg.ok{color:#14975a}
+.top-actions{display:flex;align-items:center;gap:8px}
+.icon-btn.active{background:var(--primary);color:#fff;border-color:transparent}
+
+/* app shell */
+.app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 8px}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:.2px}
+.logo{width:36px;height:36px;border-radius:12px;background:var(--primary);color:#fff;display:grid;place-items:center}
+.logo .mark-svg{width:22px;height:22px}
+.icon-btn{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);display:grid;place-items:center}
+.icon-btn.sm{width:34px;height:34px;border:0;background:transparent;color:var(--muted)}
+.badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;line-height:1}
+
+main{flex:1;overflow-y:auto;padding:6px 16px 130px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+h3{font-size:15px;margin-bottom:10px}
+h4{font-size:14px;margin:14px 0 8px}
+.muted{color:var(--muted)}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.blue{color:var(--primary)}
+.grow{flex:1;min-width:0}
+.right{text-align:right;flex:none}
+
+.summary{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}
+.summary small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.summary b{font-size:16px;white-space:nowrap}
+
+.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:9px 6px;border-radius:10px;font-weight:600;font-size:14px}
+.seg button.active{background:var(--primary);color:#fff}
+.monthnav{display:flex;align-items:center;justify-content:space-between;background:var(--primary-soft);color:var(--primary);border-radius:12px;padding:4px;margin-bottom:12px;font-weight:700}
+.monthnav button{width:40px;height:36px;border:0;background:var(--card);border-radius:10px;color:var(--primary);display:grid;place-items:center}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip-btn{border:1px solid var(--line);background:var(--card);color:var(--muted);padding:7px 14px;border-radius:999px;white-space:nowrap;font-size:13.5px}
+.chip-btn.active{background:var(--primary-soft);color:var(--primary);border-color:transparent;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 5px 5px 12px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-size:13px;margin:0 6px 8px 0}
+.chip button{display:grid;place-items:center;border:0;background:none;color:inherit;padding:3px}
+
+.day-head{display:flex;justify-content:space-between;color:var(--muted);font-size:12.5px;font-weight:600;margin:14px 2px 6px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left}
+.ttl{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.amt{font-weight:700;white-space:nowrap}
+.in{color:var(--green)}
+.out{color:var(--red)}
+.amt.big,.big{font-size:26px;font-weight:800;margin-top:4px}
+.overdue{color:var(--red)!important}
+.ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ico.in{background:var(--green-soft);color:var(--green)}
+.ico.out{background:var(--red-soft);color:var(--red)}
+.ico .ico-s{width:18px;height:18px}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-weight:800;flex:none}
+.avatar.sm{width:40px;height:40px;font-size:14px}
+.avatar.lg{width:56px;height:56px;font-size:18px}
+
+.btn-primary{background:var(--primary);color:#fff;border:0;border-radius:12px;padding:11px 20px;font-weight:700}
+.btn-ghost{background:transparent;border:0;color:var(--muted);padding:11px 12px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.btn-ghost.danger{color:var(--red)}
+.btn-sm{display:inline-flex;align-items:center;gap:6px;background:var(--primary-soft);color:var(--primary);border:0;border-radius:10px;padding:8px 12px;font-weight:600;font-size:13.5px;text-decoration:none;white-space:nowrap;flex:none}
+.btn-sm.danger{background:var(--red-soft);color:var(--red)}
+.btn-block{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-weight:600;color:var(--text);cursor:pointer;font-size:14.5px}
+.btn-block.danger{color:var(--red)}
+.btn-tile{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-weight:700;font-size:14px;color:var(--text)}
+.danger{color:var(--red)}
+.row-gap{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.row-gap input{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.actions{display:flex;align-items:center;gap:8px;margin-top:10px}
+.account{display:flex;align-items:center;gap:12px}
+.account b{display:block;font-size:15px}
+.account small{font-size:12.5px;word-break:break-all}
+
+input,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%;outline:none;min-width:0}
+input:focus,select:focus{border-color:var(--primary)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:12.5px;color:var(--muted);font-weight:600}
+.field input,.field select{font-size:15px;color:var(--text);font-weight:500}
+#eAmount{font-size:28px;font-weight:800;padding:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.type-grid button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:10px 4px;font-weight:700;font-size:14px}
+.type-grid button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.hint{font-size:12.5px;color:var(--muted);margin:4px 2px 14px;min-height:16px}
+
+.task-form{display:flex;flex-wrap:wrap;gap:8px}
+#taskTitle{flex:1 1 100%}
+#taskDue{flex:1}
+.task-form .btn-primary{flex:none}
+.check{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:transparent;color:#fff;display:grid;place-items:center;flex:none;padding:0}
+.check.on{background:var(--green);border-color:var(--green)}
+.is-done .ttl{text-decoration:line-through;color:var(--muted)}
+
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--primary);border-radius:8px}
+.cat-row{margin-bottom:12px}
+.cat-top{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.mbars{display:flex;justify-content:space-around;align-items:flex-end;height:170px}
+.mcol{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;font-size:12px;color:var(--muted)}
+.mpair{height:130px;display:flex;align-items:flex-end;gap:4px}
+.mb{width:12px;border-radius:6px 6px 0 0;min-height:2px}
+.mb.in{background:var(--green)}
+.mb.out{background:var(--red)}
+.legend{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:10px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:10px}
+.dot.in{background:var(--green)}
+.dot.out{background:var(--red)}
+.kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0}
+#catChips{display:flex;flex-wrap:wrap}
+
+.empty{text-align:center;padding:44px 16px;color:var(--muted)}
+.e-ico{display:flex;justify-content:center;margin-bottom:12px}
+.e-ico .ico-s{width:46px;height:46px;stroke-width:1.5;color:var(--primary);opacity:.6}
+.empty b{display:block;color:var(--text);margin-bottom:4px}
+.empty small{font-size:13px}
+
+.overlay{position:fixed;inset:0;background:rgba(8,14,30,.45);z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:88vh;overflow-y:auto;background:var(--card);border-radius:22px 22px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));z-index:50;box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+.grab{width:42px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}
+.sheet h3{font-size:18px;margin-bottom:12px}
+.person-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.person-head h3{margin:0 0 2px}
+.balance{text-align:center;padding:16px}
+
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:grid;grid-template-columns:1fr 1fr 84px 1fr 1fr;align-items:center;background:var(--card);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:30}
+.tabbar button{flex:1;border:0;background:none;color:var(--muted);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0}
+.tabbar button.active{color:var(--primary)}
+.tab-ic{height:24px;display:grid;place-items:center}
+.tab-ic .ico-s{width:22px;height:22px}
+.tab-gap{width:84px;flex:none}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:5px solid var(--card);background:var(--primary);color:#fff;box-shadow:0 10px 24px rgba(26,49,99,.35);z-index:31;display:grid;place-items:center;padding:0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:104px;background:#16203a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:70;max-width:90%;text-align:center}
+.calc-display{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:76px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;margin-top:6px}
+#calcExpr{font-size:14px;color:var(--muted);min-height:18px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#calcResult{font-size:32px;font-weight:800;line-height:1.1}
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 14px}
+.keypad button{height:50px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:20px;font-weight:700;display:grid;place-items:center;padding:0}
+.keypad .op{background:var(--primary-soft);color:var(--primary);border-color:transparent}
+.keypad .fn{color:var(--muted)}
+.keypad .eq{grid-column:span 3;background:var(--primary);color:#fff;border-color:transparent}
+.avatar.xl{width:92px;height:92px;font-size:30px;position:relative;border:0;padding:0;cursor:pointer;margin:6px auto 12px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center}
+.avatar-fill{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;overflow:hidden}
+.avatar-img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;border:3px solid var(--card)}
+.photo-row{display:flex;flex-direction:column;align-items:center}
+.photo-actions{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+</style>
+</head>
+<body>
+
+<!-- icon sprite: simple line icons, drawn with currentColor -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mark" viewBox="0 0 100 100">
+      <path transform="translate(50 50) skewX(-10) translate(-50 -50)" d="M74 30C66 18 34 14 30 34C27 50 70 48 72 68C74 88 38 88 26 72" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.2 12 3.5l8.5 6.7"/><path d="M5.5 9.3v10.2a1.5 1.5 0 0 0 1.5 1.5H10v-5.2h4v5.2h3a1.5 1.5 0 0 0 1.5-1.5V9.3"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.6-3.3 3.1-5.3 6.5-5.3s5.9 2 6.5 5.3"/><path d="M15.8 4.8a3.5 3.5 0 0 1 0 6.9"/><path d="M18.2 14.4c1.8.8 3 2.6 3.3 5.1"/></symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="m8 12.3 2.8 2.8L16 9.9"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><rect x="4" y="12" width="3.6" height="8" rx="1.2"/><rect x="10.2" y="8" width="3.6" height="12" rx="1.2"/><rect x="16.4" y="4" width="3.6" height="16" rx="1.2"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M4 7.5h9.5M17.5 7.5H20M4 16.5h2.5M10.5 16.5H20"/><circle cx="15.5" cy="7.5" r="2"/><circle cx="8.5" cy="16.5" r="2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8.5a6 6 0 0 1 12 0c0 6.5 2.5 8 2.5 8h-17s2.5-1.5 2.5-8z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-in" viewBox="0 0 24 24"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-4 4-6.2 8-6.2s7.2 2.2 8 6.2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M21 16.4v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 3.1 4.2 2 2 0 0 1 5.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L9 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.2-4.4A8.5 8.5 0 1 1 20.5 11.8z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4.2L19 9.2 14.8 5 4 15.8z"/><path d="m13 6.8 4.2 4.2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.8h5V7"/><path d="M6.5 7l1 12.2a1.8 1.8 0 0 0 1.8 1.6h5.4a1.8 1.8 0 0 0 1.8-1.6l1-12.2"/><path d="M10 11v5.5M14 11v5.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.6 4.4 4.4L19 7.4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.8 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="m7.5 8.2 4.5-4.5 4.5 4.5"/><path d="M4.5 19.5h15"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3.5 13.5 6 6.3A2 2 0 0 1 7.9 5h8.2a2 2 0 0 1 1.9 1.3l2.5 7.2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 13.5h4.6l1.4 2.4h5l1.4-2.4h4.6"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.3 2.5 2.5 5-5.2"/></symbol>
+    <symbol id="i-login" viewBox="0 0 24 24"><path d="M15 4h3.5A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5H15"/><path d="M10 16.5 14.5 12 10 7.5"/><path d="M14.5 12H3"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 5.5 7.5-5.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M9.5 5.5h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-10L3.5 12z"/><path d="m13 9.5 4 5M17 9.5l-4 5"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5.5A2.5 2.5 0 0 0 3 6.5v11A2.5 2.5 0 0 0 5.5 20H9"/><path d="M15.5 16.5 20 12l-4.5-4.5"/><path d="M20 12H9"/></symbol>
+  </defs>
+</svg>
+
+<!-- full-screen splash -->
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="stage">
+    <div class="halo"></div>
+    <svg class="mark-svg splash-mark"><use href="#mark"/></svg>
+  </div>
+  <div class="splash-name">Saimoon</div>
+  <div class="splash-tag">Track every taka, every day</div>
+</div>
+
+<!-- login (shown after splash when nobody is signed in) -->
+<div class="login" id="login" hidden>
+  <div class="login-card">
+    <div class="lang-pill" role="group" aria-label="Language">
+      <button type="button" id="langBn">বাংলা</button>
+      <button type="button" id="langEn">English</button>
+    </div>
+    <div class="login-brand">
+      <div class="login-mark"><svg class="mark-svg"><use href="#mark"/></svg></div>
+      <h2>Saimoon</h2>
+      <p class="login-sub" data-t="tagline"></p>
+    </div>
+    <div class="login-panel">
+      <div class="auth-tabs">
+        <button type="button" class="active" id="tabLogin">Log in</button>
+        <button type="button" id="tabSignup">Sign up</button>
+      </div>
+      <form id="authForm" novalidate>
+        <label class="field signup-only" hidden><span data-t="name"></span>
+          <span class="in-wrap"><span class="in-ic"><i data-i="user" data-c="xs"></i></span><input id="auName" autocomplete="name" maxlength="60" /></span></label>
+        <label class="field"><span data-t="email"></span>
+          <span class="in-wrap"><span class="in-ic"><i data-i="mail" data-c="xs"></i></span><input id="auEmail" type="email" autocomplete="email" inputmode="email" /></span></label>
+        <label class="field"><span data-t="password"></span>
+          <span class="in-wrap"><span class="in-ic"><i data-i="lock" data-c="xs"></i></span><input id="auPass" type="password" autocomplete="current-password" /><button type="button" class="eye" id="btnEye" aria-label="Show password"><i data-i="eye" data-c="xs"></i></button></span></label>
+        <p class="auth-hint signup-only" data-t="pwHint" hidden></p>
+        <button class="btn-full" type="submit" id="authSubmit">Log in</button>
+        <button class="link-btn" type="button" id="btnForgot" data-t="forgot"></button>
+      </form>
+      <div class="or"><span data-t="or"></span></div>
+      <button class="btn-google" id="btnLogin" type="button" data-t="google"></button>
+      <p class="login-msg" id="loginMsg" role="status"></p>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+
+<header class="top">
+    <div class="brand"><span class="logo"><svg class="mark-svg"><use href="#mark"/></svg></span>Saimoon</div>
+    <div class="top-actions">
+      <button class="icon-btn" type="button" data-action="open-reminders" aria-label="Reminders"><i data-i="bell"></i><span class="badge" id="bellBadge" hidden>0</span></button>
+      <button class="icon-btn" type="button" data-action="tab" data-val="settings" aria-label="Settings"><i data-i="sliders"></i></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section class="view" id="view-home">
+      <div class="seg" id="periodSeg">
+        <button type="button" data-action="period" data-val="today">Today</button>
+        <button type="button" data-action="period" data-val="month">Month</button>
+        <button type="button" data-action="period" data-val="total">Total</button>
+      </div>
+      <div class="monthnav" id="monthNav">
+        <button type="button" data-action="shift-month" data-delta="-1" aria-label="Previous month"><i data-i="chev-left"></i></button>
+        <span id="monthLabel"></span>
+        <button type="button" data-action="shift-month" data-delta="1" aria-label="Next month"><i data-i="chev-right"></i></button>
+      </div>
+      <div class="card summary">
+        <div><small>Income</small><b class="green" id="sumIncome"></b></div>
+        <div><small>Expense</small><b class="red" id="sumExpense"></b></div>
+        <div><small>Remaining</small><b class="blue" id="sumRemain"></b></div>
+      </div>
+      <div class="chips" id="filterChips">
+        <button class="chip-btn" type="button" data-action="filter" data-val="all">All</button>
+        <button class="chip-btn" type="button" data-action="filter" data-val="income">Income</button>
+        <button class="chip-btn" type="button" data-action="filter" data-val="expense">Expense</button>
+        <button class="chip-btn" type="button" data-action="filter" data-val="dues">Dues / Debt</button>
+      </div>
+      <div id="entryList"></div>
+    </section>
+
+    <!-- DUES / DEBT -->
+    <section class="view" id="view-dues" hidden>
+      <div class="card summary">
+        <div><small>Dues (they owe)</small><b class="green" id="duesTotal"></b></div>
+        <div><small>Debt (you owe)</small><b class="red" id="debtTotal"></b></div>
+        <div><small>People</small><b id="peopleCount"></b></div>
+      </div>
+      <div class="row-gap">
+        <input id="duesSearch" type="search" placeholder="Search name or phone…" />
+        <button class="btn-sm" type="button" data-action="add-person"><i data-i="plus" data-c="xs"></i>Person</button>
+      </div>
+      <div id="peopleList"></div>
+    </section>
+
+    <!-- TASKS -->
+    <section class="view" id="view-tasks" hidden>
+      <form class="card task-form" id="taskForm">
+        <input id="taskTitle" placeholder="New task…" required />
+        <input id="taskDue" type="date" aria-label="Due date (optional)" />
+        <button class="btn-primary" type="submit">Add</button>
+      </form>
+      <div class="seg" id="taskSeg">
+        <button type="button" data-action="task-view" data-val="ongoing">Ongoing <span id="cntOngoing">0</span></button>
+        <button type="button" data-action="task-view" data-val="completed">Completed <span id="cntDone">0</span></button>
+      </div>
+      <div id="taskList"></div>
+    </section>
+
+    <!-- STATS -->
+    <section class="view" id="view-stats" hidden>
+      <div class="monthnav">
+        <button type="button" data-action="stat-shift" data-delta="-1" aria-label="Previous month"><i data-i="chev-left"></i></button>
+        <span id="statMonthLabel"></span>
+        <button type="button" data-action="stat-shift" data-delta="1" aria-label="Next month"><i data-i="chev-right"></i></button>
+      </div>
+      <div class="card summary">
+        <div><small>Income</small><b class="green" id="sIncome"></b></div>
+        <div><small>Expense</small><b class="red" id="sExpense"></b></div>
+        <div><small>Saved</small><b class="blue" id="sSave"></b></div>
+      </div>
+      <div class="card"><h3>Expense by category</h3><div id="catBars"></div></div>
+      <div class="card">
+        <h3>Last 6 months</h3>
+        <div class="mbars" id="monthBars"></div>
+        <div class="legend"><span class="dot in"></span>Income<span class="dot out"></span>Expense</div>
+      </div>
+      <div class="card"><h3>All time</h3><div id="allTime"></div></div>
+    </section>
+
+    <!-- MORE -->
+    <section class="view" id="view-settings" hidden>
+      <div class="card account">
+        <div class="avatar lg" id="accAvatar"></div>
+        <div class="grow"><b id="accName"></b><small class="muted" id="accEmail"></small></div>
+      </div>
+      <button class="btn-block" type="button" data-action="edit-profile"><i data-i="edit" data-c="xs"></i>Edit profile</button>
+      <button class="btn-block" type="button" data-action="sign-out"><i data-i="logout" data-c="xs"></i>Sign out</button>
+      <div class="card">
+        <h3>Preferences</h3>
+        <label class="field"><span>Theme</span>
+          <select id="themeSel">
+            <option value="system">System default</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <label class="field"><span>Currency symbol</span><input id="currencyIn" maxlength="6" /></label>
+      </div>
+      <div class="card">
+        <h3>Expense categories</h3>
+        <div class="row-gap">
+          <input id="newCatIn" placeholder="New category" />
+          <button class="btn-sm" type="button" data-action="add-cat">Add</button>
+        </div>
+        <div id="catChips"></div>
+      </div>
+      <div class="card">
+        <h3>Income categories</h3>
+        <div class="row-gap">
+          <input id="newIncCatIn" placeholder="New income category" />
+          <button class="btn-sm" type="button" data-action="add-inc-cat">Add</button>
+        </div>
+        <div id="incCatChips"></div>
+      </div>
+      <div class="card">
+        <h3>Data</h3>
+        
+        <p class="hint">Data Firebase-এ থাকে, তাই যেকোনো device-এ login করে পাবেন। Internet না থাকলেও চলে, সংযোগ ফিরলে নিজে থেকে sync হয়।</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- SHEETS -->
+  <div class="overlay" id="overlay" data-action="close-all" hidden></div>
+
+  <div class="sheet" id="sheetPerson" hidden>
+    <div class="grab"></div>
+    <div class="person-head">
+      <div class="avatar lg" id="pAvatar"></div>
+      <div class="grow"><h3 id="pName"></h3><small class="muted" id="pPhone"></small></div>
+    </div>
+    <div class="card balance" id="pBalance"></div>
+    <div class="grid2">
+      <button class="btn-tile" type="button" data-action="person-entry" data-val="lend"><i data-i="plus" data-c="xs"></i>Lend</button>
+      <button class="btn-tile" type="button" data-action="person-entry" data-val="borrow"><i data-i="plus" data-c="xs"></i>Borrow</button>
+      <button class="btn-tile" type="button" data-action="person-entry" data-val="collect"><i data-i="check" data-c="xs"></i>Collect</button>
+      <button class="btn-tile" type="button" data-action="person-entry" data-val="repay"><i data-i="check" data-c="xs"></i>Repay</button>
+    </div>
+    <div class="row-gap">
+      <a class="btn-sm" id="pSms" hidden><i data-i="msg" data-c="xs"></i>Remind</a>
+      <a class="btn-sm" id="pCall" hidden><i data-i="phone" data-c="xs"></i>Call</a>
+      <span class="grow"></span>
+      <button class="btn-sm" type="button" data-action="edit-person"><i data-i="edit" data-c="xs"></i>Edit</button>
+      <button class="btn-sm danger" type="button" data-action="delete-person" aria-label="Delete person"><i data-i="trash" data-c="xs"></i></button>
+    </div>
+    <h4>History</h4>
+    <div id="pHistory"></div>
+  </div>
+
+  <div class="sheet" id="sheetPersonForm" hidden>
+    <div class="grab"></div>
+    <h3 id="pfTitle">Add person</h3>
+    <form id="personForm">
+      <label class="field"><span>Name</span><input id="pfName" required /></label>
+      <label class="field"><span>Phone (optional)</span><input id="pfPhone" type="tel" inputmode="tel" /></label>
+      <div class="actions">
+        <span class="grow"></span>
+        <button class="btn-ghost" type="button" data-action="close-sheet">Cancel</button>
+        <button class="btn-primary" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="sheet" id="sheetEntry" hidden>
+    <div class="grab"></div>
+    <h3 id="entryTitle">New entry</h3>
+    <form id="entryForm">
+      <div class="type-grid" id="typeGrid">
+        <button type="button" data-type="income">Income</button>
+        <button type="button" data-type="expense">Expense</button>
+        <button type="button" data-type="lend">Lend</button>
+        <button type="button" data-type="borrow">Borrow</button>
+        <button type="button" data-type="collect">Collect</button>
+        <button type="button" data-type="repay">Repay</button>
+      </div>
+      <p class="hint" id="typeHint"></p>
+      <div class="field"><span>Amount</span>
+        <div class="calc-display"><span id="calcExpr"></span><b id="calcResult">0</b></div>
+      </div>
+      <div class="keypad" id="keypad">
+        <button type="button" data-k="7">7</button>
+        <button type="button" data-k="8">8</button>
+        <button type="button" data-k="9">9</button>
+        <button type="button" class="op" data-k="÷">÷</button>
+        <button type="button" data-k="4">4</button>
+        <button type="button" data-k="5">5</button>
+        <button type="button" data-k="6">6</button>
+        <button type="button" class="op" data-k="×">×</button>
+        <button type="button" data-k="1">1</button>
+        <button type="button" data-k="2">2</button>
+        <button type="button" data-k="3">3</button>
+        <button type="button" class="op" data-k="−">−</button>
+        <button type="button" data-k=".">.</button>
+        <button type="button" data-k="0">0</button>
+        <button type="button" class="fn" data-k="⌫" aria-label="Backspace"><i data-i="back" data-c="xs"></i></button>
+        <button type="button" class="op" data-k="+">+</button>
+        <button type="button" class="fn" data-k="C">C</button>
+        <button type="button" class="eq" data-k="=">=</button>
+      </div>
+      <div class="two">
+        <label class="field"><span>Date</span><input id="eDate" type="date" required /></label>
+        <label class="field"><span>Time</span><input id="eTime" type="time" /></label>
+      </div>
+      <label class="field" id="eCatWrap"><span>Category</span><select id="eCat"></select></label>
+      <label class="field"><span id="personLabel">Person</span><select id="ePerson"></select></label>
+      <div class="two" id="newPersonWrap" hidden>
+        <label class="field"><span>New person name</span><input id="npName" /></label>
+        <label class="field"><span>Phone</span><input id="npPhone" type="tel" inputmode="tel" /></label>
+      </div>
+      <label class="field"><span>Note</span><input id="eNote" placeholder="Optional" /></label>
+      <div class="actions">
+        <button class="btn-ghost danger" type="button" id="eDelete" data-action="delete-entry" hidden><i data-i="trash" data-c="xs"></i>Delete</button>
+        <span class="grow"></span>
+        <button class="btn-ghost" type="button" data-action="close-sheet">Cancel</button>
+        <button class="btn-primary" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="sheet" id="sheetRemind" hidden>
+    <div class="grab"></div>
+    <h3>Reminders</h3>
+    <p class="hint">People who still owe you money.</p>
+    <div id="remindList"></div>
+  </div>
+
+  <div class="sheet" id="sheetProfile" hidden>
+    <div class="grab"></div>
+    <h3>Edit profile</h3>
+    <div class="photo-row">
+      <label class="avatar xl" for="pfPhotoFile" aria-label="Change photo">
+        <span class="avatar-fill" id="pfPhotoPreview"></span>
+        <span class="cam"><i data-i="camera" data-c="xs"></i></span>
+      </label>
+      <div class="photo-actions">
+        <label class="btn-sm" for="pfPhotoFile"><i data-i="camera" data-c="xs"></i>Upload photo</label>
+        <button class="btn-sm danger" type="button" id="pfPhotoRemove">Remove</button>
+      </div>
+      <input type="file" id="pfPhotoFile" accept="image/*" hidden />
+    </div>
+    <form id="profileForm">
+      <label class="field"><span>Name</span><input id="pfProfName" maxlength="60" required /></label>
+      <label class="field"><span>Email</span><input id="pfProfEmail" disabled /></label>
+      <div class="actions">
+        <span class="grow"></span>
+        <button class="btn-ghost" type="button" data-action="close-sheet">Cancel</button>
+        <button class="btn-primary" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="tabbar">
+    <button class="active" type="button" data-action="tab" data-val="home"><span class="tab-ic"><i data-i="home"></i></span>Home</button>
+    <button type="button" data-action="tab" data-val="dues"><span class="tab-ic"><i data-i="users"></i></span>Dues</button>
+    <span class="tab-gap"></span>
+    <button type="button" data-action="tab" data-val="tasks"><span class="tab-ic"><i data-i="tasks"></i></span>Tasks</button>
+    <button type="button" data-action="tab" data-val="stats"><span class="tab-ic"><i data-i="chart"></i></span>Stats</button>
+  </nav>
+  <button class="fab" type="button" data-action="new-entry" aria-label="Add entry"><i data-i="plus" data-c="lg"></i></button>
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<!-- classic script: runs even if the Firebase module could not load -->
+<script>
+  setTimeout(function () { document.getElementById('splash').classList.add('gone'); }, 1800);
+  setTimeout(function () {
+    if (!window.__saimoonReady) {
+      document.getElementById('login').hidden = false;
+      document.getElementById('loginMsg').textContent = 'App লোড হয়নি। Internet সংযোগ দিয়ে একবার খুলুন।';
+    }
+  }, 7000);
+</script>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import {
+  getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, updateProfile
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import {
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch, getDocs
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+/* ---------- Firebase ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyDz_0tVqqVSy7Crs6JKdEEwG5t7xHDAfM8",
+  authDomain: "saimoon-app.firebaseapp.com",
+  projectId: "saimoon-app",
+  storageBucket: "saimoon-app.firebasestorage.app",
+  messagingSenderId: "658970633219",
+  appId: "1:658970633219:web:58be030dc1e6c768245a36"
+};
+const fapp = initializeApp(firebaseConfig);
+const auth = getAuth(fapp);
+// Firestore keeps its own offline copy in the browser, so the app works without internet
+const fdb = initializeFirestore(fapp, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+});
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({ prompt: 'select_account' });
+
+/* ---------- constants & helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const ic = (n, c = '') => `<svg class="ico-s ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const KEY = 'hisab.v1';   // old local-only key; read once to move existing data into Firebase
+const DEFAULT_EXPENSE_CATS = ['Food','Transport','Bills','Mobile recharge','Shopping','Rent','Health','Education','Entertainment','Gift','Other'];
+const INCOME_CATS = ['Salary','Business','Freelance','Gift','Other'];
+const TYPES = {
+  income:  { label: 'Income',  sign:  1, hint: 'Money you received. Counts in monthly income.' },
+  expense: { label: 'Expense', sign: -1, hint: 'Money you spent. Counts in monthly expense.' },
+  lend:    { label: 'Lend',    sign: -1, hint: 'You gave money to someone. They owe you (Dues ↑).' },
+  borrow:  { label: 'Borrow',  sign:  1, hint: 'You took money from someone. You owe them (Debt ↑).' },
+  collect: { label: 'Collect', sign:  1, hint: 'Someone paid you back (Dues ↓).' },
+  repay:   { label: 'Repay',   sign: -1, hint: 'You paid someone back (Debt ↓).' },
+};
+const DUE_TYPES = ['lend', 'borrow', 'collect', 'repay'];
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+function ymd(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function today() { return ymd(new Date()); }
+function nowTime() { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function parseYMD(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function monthOf(s) { return s.slice(0, 7); }
+function shiftMonth(key, delta) {
+  const [y, m] = key.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+}
+function monthLabel(key) {
+  const [y, m] = key.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+}
+function dayLabel(s) {
+  const now = new Date();
+  const yest = new Date(); yest.setDate(yest.getDate() - 1);
+  if (s === ymd(now)) return 'Today';
+  if (s === ymd(yest)) return 'Yesterday';
+  return parseYMD(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function fmt(n) {
+  const v = Number(n) || 0;
+  const s = Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  return (v < 0 ? '−' : '') + (db.settings.currency || '') + s;
+}
+function initials(name) {
+  return (name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+}
+const byRecent = (a, b) =>
+  (b.date.localeCompare(a.date)) ||
+  ((b.time || '').localeCompare(a.time || '')) ||
+  ((b.createdAt || 0) - (a.createdAt || 0));
+function reminderText(p, b) {
+  return `Hi ${p.name}, a friendly reminder that ${fmt(b)} is still pending. Thank you!`;
+}
+function empty(title, sub = '') {
+  return `<div class="empty"><div class="e-ico">${ic('inbox')}</div><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+}
+
+/* ---------- state (mirrors Firestore; updated by live listeners) ---------- */
+function defaultDB() {
+  return { people: [], entries: [], tasks: [], settings: { currency: '৳', theme: 'system', expenseCats: [...DEFAULT_EXPENSE_CATS], incomeCats: [...INCOME_CATS] }, profile: {} };
+}
+let db = defaultDB();
+const ui = {
+  tab: 'home', period: 'month', month: monthOf(today()), filter: 'all',
+  taskView: 'ongoing', statMonth: monthOf(today()), dueSearch: '',
+  currentPerson: null, editingEntry: null, editingPerson: null
+};
+let curType = 'expense';
+let currentUser = null;
+let unsubs = [];
+
+/* ---------- Firestore writes (offline writes are queued and sent when online) ---------- */
+function userRef(name, id) { return doc(fdb, 'users', currentUser.uid, name, id); }
+function settingsRef() { return doc(fdb, 'users', currentUser.uid, 'meta', 'settings'); }
+function strip(rec) { const { id, ...rest } = rec; return rest; }
+function localPut(name, rec) {
+  const arr = db[name];
+  const i = arr.findIndex(x => x.id === rec.id);
+  if (i > -1) arr[i] = rec; else arr.push(rec);
+}
+function localDel(name, id) { db[name] = db[name].filter(x => x.id !== id); }
+function commit(ops) {
+  if (!currentUser) return;
+  for (let i = 0; i < ops.length; i += 450) {
+    const batch = writeBatch(fdb);
+    for (const o of ops.slice(i, i + 450)) {
+      const r = userRef(o.name, o.id);
+      if (o.del) batch.delete(r); else batch.set(r, strip(o.rec));
+    }
+    batch.commit().catch(err => console.warn('save failed (will retry when online)', err));
+  }
+}
+function put(name, rec) { localPut(name, rec); commit([{ name, id: rec.id, rec }]); }
+function drop(name, id) { localDel(name, id); commit([{ name, id, del: true }]); }
+function saveSettings() {
+  if (!currentUser) return;
+  setDoc(settingsRef(), db.settings, { merge: true }).catch(err => console.warn(err));
+}
+
+/* ---------- live sync ---------- */
+function startSync(user) {
+  stopSync(false);
+  currentUser = user;
+  renderAccount();
+
+  const listen = (name, apply) => unsubs.push(onSnapshot(
+    collection(fdb, 'users', user.uid, name),
+    snap => { apply(snap.docs.map(d => ({ ...d.data(), id: d.id }))); refreshAll(); },
+    err => console.warn('listen ' + name, err)
+  ));
+  listen('entries', rows => { db.entries = rows; });
+  listen('people',  rows => { db.people = rows; });
+  listen('tasks',   rows => { db.tasks = rows; });
+  unsubs.push(onSnapshot(settingsRef(), snap => {
+    if (snap.exists()) db.settings = { ...defaultDB().settings, ...snap.data() };
+    else saveSettings();
+    applyTheme(); refreshAll();
+  }, err => console.warn('listen settings', err)));
+
+  unsubs.push(onSnapshot(doc(fdb, 'users', user.uid, 'meta', 'profile'), snap => {
+    db.profile = snap.exists() ? snap.data() : {};
+    renderAccount();
+    refreshAll();
+  }, err => console.warn('listen profile', err)));
+
+  migrateLocal(user.uid);
+}
+function stopSync(resetUi = true) {
+  unsubs.forEach(u => u());
+  unsubs = [];
+  currentUser = null;
+  db = defaultDB();
+  if (resetUi) refreshAll();
+}
+
+// one-time: move data saved by the old offline-only version into Firebase
+async function migrateLocal(uid) {
+  const flag = 'saimoon.migrated.' + uid;
+  if (localStorage.getItem(flag)) return;
+  let legacy = null;
+  try { legacy = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) {}
+  const hasData = legacy && ((legacy.entries || []).length || (legacy.people || []).length || (legacy.tasks || []).length);
+  if (!hasData) { localStorage.setItem(flag, '1'); return; }
+  try {
+    const [e, p, t] = await Promise.all(['entries', 'people', 'tasks'].map(n => getDocs(collection(fdb, 'users', uid, n))));
+    if (e.empty && p.empty && t.empty) {
+      const ops = [
+        ...(legacy.people || []).map(rec => ({ name: 'people', id: rec.id, rec })),
+        ...(legacy.entries || []).map(rec => ({ name: 'entries', id: rec.id, rec })),
+        ...(legacy.tasks || []).map(rec => ({ name: 'tasks', id: rec.id, rec })),
+      ];
+      commit(ops);
+      if (legacy.settings) setDoc(settingsRef(), { ...defaultDB().settings, ...legacy.settings }, { merge: true }).catch(() => {});
+      toast('আগের data Firebase-এ নেওয়া হয়েছে');
+    }
+    localStorage.setItem(flag, '1');
+  } catch (err) {
+    console.warn('migration will retry on next open', err);
+  }
+}
+
+/* ---------- auth, language, profile ---------- */
+const I18N = {
+  en: {
+    tagline: 'Track every taka, every day', name: 'Full name', email: 'Email', password: 'Password',
+    pwHint: 'Password must be at least 6 characters', forgot: 'Forgot password?', or: 'or',
+    google: 'Continue with Google', login: 'Log in', createAcc: 'Create account',
+    nameReq: 'Enter your name.', emailReq: 'Enter your email.', passReq: 'Enter your password.',
+    pwShort: 'Password must be at least 6 characters.', emailFirst: 'Enter your email first, then tap again.',
+    resetSent: 'Password reset link sent. Check your email.',
+  },
+  bn: {
+    tagline: 'প্রতিটি টাকার হিসাব, প্রতিদিন', name: 'আপনার নাম', email: 'ইমেল', password: 'পাসওয়ার্ড',
+    pwHint: 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে', forgot: 'পাসওয়ার্ড ভুলে গেছেন?', or: 'অথবা',
+    google: 'Google দিয়ে চালু করুন', login: 'Log in', createAcc: 'Account খুলুন',
+    nameReq: 'আপনার নাম লিখুন।', emailReq: 'ইমেল লিখুন।', passReq: 'পাসওয়ার্ড লিখুন।',
+    pwShort: 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।', emailFirst: 'আগে ইমেল লিখুন, তারপর আবার চাপুন।',
+    resetSent: 'Password reset link পাঠানো হয়েছে। Email দেখুন।',
+  },
+};
+const ERR = {
+  en: {
+    'auth/invalid-email': 'Email is not valid.',
+    'auth/missing-password': 'Enter your password.',
+    'auth/weak-password': 'Password must be at least 6 characters.',
+    'auth/email-already-in-use': 'This email already has an account. Please log in.',
+    'auth/invalid-credential': 'Email or password is incorrect.',
+    'auth/wrong-password': 'Email or password is incorrect.',
+    'auth/user-not-found': 'Email or password is incorrect.',
+    'auth/too-many-requests': 'Too many attempts. Please try again later.',
+    'auth/network-request-failed': 'No internet connection. Please try again.',
+    'auth/operation-not-allowed': 'This sign-in method is not enabled in Firebase yet.',
+    'auth/unauthorized-domain': 'This domain is not in Firebase Authorized domains.',
+    'auth/account-exists-with-different-credential': 'This email is linked to Google sign-in.',
+  },
+  bn: {
+    'auth/invalid-email': 'ইমেলটি সঠিক নয়।',
+    'auth/missing-password': 'পাসওয়ার্ড লিখুন।',
+    'auth/weak-password': 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।',
+    'auth/email-already-in-use': 'এই ইমেল দিয়ে আগে account খোলা হয়েছে। Log in করুন।',
+    'auth/invalid-credential': 'ইমেল বা পাসওয়ার্ড ঠিক নেই।',
+    'auth/wrong-password': 'ইমেল বা পাসওয়ার্ড ঠিক নেই।',
+    'auth/user-not-found': 'ইমেল বা পাসওয়ার্ড ঠিক নেই।',
+    'auth/too-many-requests': 'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।',
+    'auth/network-request-failed': 'Internet সংযোগ নেই। আবার চেষ্টা করুন।',
+    'auth/operation-not-allowed': 'এই login পদ্ধতি Firebase-এ এখনো চালু করা হয়নি।',
+    'auth/unauthorized-domain': 'এই site-এর domain Firebase-এর Authorized domains-এ যোগ করা নেই।',
+    'auth/account-exists-with-different-credential': 'এই ইমেল Google দিয়ে খোলা আছে।',
+  },
+};
+let uiLang = 'en';
+try { uiLang = localStorage.getItem('saimoon.lang') === 'bn' ? 'bn' : 'en'; } catch (_) {}
+const tr = k => I18N[uiLang][k];
+let authMode = 'login';
+let busy = false;
+let pendingPhoto;   // undefined = keep current, '' = remove, data URL = new photo
+
+function setLoginMsg(m, ok = false) {
+  const el = $('#loginMsg');
+  el.textContent = m;
+  el.classList.toggle('ok', ok);
+}
+function setBusy(on) {
+  busy = on;
+  $('#authSubmit').disabled = on;
+  $('#btnLogin').disabled = on;
+  $('#btnForgot').disabled = on;
+}
+function loginError(e) {
+  const m = ERR[uiLang];
+  if (m[e.code]) return m[e.code];
+  return (uiLang === 'bn' ? 'Login হয়নি: ' : 'Login failed: ') + (e.code || e.message || 'unknown error');
+}
+function updateSubmitLabel() {
+  $('#authSubmit').textContent = authMode === 'signup' ? tr('createAcc') : tr('login');
+}
+function applyLang(l) {
+  uiLang = l === 'bn' ? 'bn' : 'en';
+  try { localStorage.setItem('saimoon.lang', uiLang); } catch (_) {}
+  document.documentElement.lang = uiLang;
+  $$('[data-t]').forEach(el => { el.textContent = tr(el.dataset.t); });
+  $('#langBn').classList.toggle('active', uiLang === 'bn');
+  $('#langEn').classList.toggle('active', uiLang === 'en');
+  updateSubmitLabel();
+}
+function setAuthMode(m) {
+  authMode = m;
+  $('#tabLogin').classList.toggle('active', m === 'login');
+  $('#tabSignup').classList.toggle('active', m === 'signup');
+  $$('.signup-only').forEach(el => { el.hidden = m !== 'signup'; });
+  $('#auPass').setAttribute('autocomplete', m === 'signup' ? 'new-password' : 'current-password');
+  $('#btnForgot').hidden = m === 'signup';
+  updateSubmitLabel();
+  setLoginMsg('');
+}
+
+/* profile helpers */
+function profileRef() { return doc(fdb, 'users', currentUser.uid, 'meta', 'profile'); }
+function setAvatar(el, name, photo) {
+  el.innerHTML = photo ? `<img class="avatar-img" src="${esc(photo)}" alt="">` : esc(initials(name));
+}
+function renderAccount() {
+  if (!currentUser) return;
+  const p = db.profile || {};
+  const name = p.name || currentUser.displayName || (currentUser.email || '').split('@')[0] || 'Saimoon user';
+  $('#accName').textContent = name;
+  $('#accEmail').textContent = currentUser.email || '';
+  setAvatar($('#accAvatar'), name, p.photo);
+}
+function fileToAvatar(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const S = 160;
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const c = document.createElement('canvas');
+      c.width = S; c.height = S;
+      c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, S, S);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+    img.src = url;
+  });
+}
+function refreshProfilePreview() {
+  const photo = pendingPhoto === undefined ? ((db.profile && db.profile.photo) || '') : pendingPhoto;
+  setAvatar($('#pfPhotoPreview'), $('#pfProfName').value || 'S', photo);
+}
+function openProfile() {
+  if (!currentUser) return;
+  pendingPhoto = undefined;
+  $('#pfProfName').value = (db.profile && db.profile.name) || currentUser.displayName || '';
+  $('#pfProfEmail').value = currentUser.email || '';
+  refreshProfilePreview();
+  openSheet('sheetProfile');
+}
+
+/* listeners */
+$('#langBn').addEventListener('click', () => applyLang('bn'));
+$('#langEn').addEventListener('click', () => applyLang('en'));
+$('#tabLogin').addEventListener('click', () => setAuthMode('login'));
+$('#tabSignup').addEventListener('click', () => setAuthMode('signup'));
+$('#btnEye').addEventListener('click', () => {
+  const inp = $('#auPass');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  $('#btnEye').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+});
+
+$('#authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (busy) return;
+  const name = $('#auName').value.trim();
+  const email = $('#auEmail').value.trim();
+  const pass = $('#auPass').value;
+  if (authMode === 'signup' && !name) return setLoginMsg(tr('nameReq'));
+  if (!email) return setLoginMsg(tr('emailReq'));
+  if (!pass) return setLoginMsg(tr('passReq'));
+  if (authMode === 'signup' && pass.length < 6) return setLoginMsg(tr('pwShort'));
+  setBusy(true);
+  try {
+    if (authMode === 'signup') {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, { displayName: name });
+      renderAccount();
+      sendEmailVerification(cred.user).catch(() => {});
+    } else {
+      await signInWithEmailAndPassword(auth, email, pass);
+    }
+    $('#auPass').value = '';
+  } catch (err) {
+    setLoginMsg(loginError(err));
+  } finally {
+    setBusy(false);
+  }
+});
+$('#btnForgot').addEventListener('click', async () => {
+  const email = $('#auEmail').value.trim();
+  if (!email) return setLoginMsg(tr('emailFirst'));
+  try {
+    await sendPasswordResetEmail(auth, email);
+    setLoginMsg(tr('resetSent'), true);
+  } catch (err) {
+    setLoginMsg(loginError(err));
+  }
+});
+$('#btnLogin').addEventListener('click', async () => {
+  setLoginMsg('');
+  setBusy(true);
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (e) {
+    if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+      try { await signInWithRedirect(auth, provider); }
+      catch (e2) { setLoginMsg(loginError(e2)); }
+    } else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
+      setLoginMsg(loginError(e));
+    }
+  } finally {
+    setBusy(false);
+  }
+});
+getRedirectResult(auth).catch(e => setLoginMsg(loginError(e)));
+
+$('#pfProfName').addEventListener('input', refreshProfilePreview);
+$('#pfPhotoFile').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    pendingPhoto = await fileToAvatar(f);
+    refreshProfilePreview();
+  } catch (_) {
+    toast('Photo খোলা যায়নি');
+  }
+});
+$('#pfPhotoRemove').addEventListener('click', () => { pendingPhoto = ''; refreshProfilePreview(); });
+$('#profileForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!currentUser) return;
+  const name = $('#pfProfName').value.trim();
+  if (!name) return toast('Enter your name');
+  const photo = pendingPhoto === undefined ? ((db.profile && db.profile.photo) || '') : pendingPhoto;
+  db.profile = { ...(db.profile || {}), name, photo };
+  setDoc(profileRef(), { name, photo }, { merge: true }).catch(err => console.warn('profile save', err));
+  if (auth.currentUser) updateProfile(auth.currentUser, { displayName: name }).catch(() => {});
+  renderAccount();
+  closeSheet('sheetProfile');
+  toast('Profile saved');
+});
+
+onAuthStateChanged(auth, user => {
+  window.__saimoonReady = true;
+  if (user) {
+    $('#login').hidden = true;
+    startSync(user);
+  } else {
+    stopSync();
+    $('#login').hidden = false;
+    setLoginMsg('');
+  }
+});
+applyLang(uiLang);
+setAuthMode('login');
+
+/* ---------- theme / sheets / toast ---------- */
+function applyTheme() {
+  const t = db.settings.theme;
+  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  else document.documentElement.removeAttribute('data-theme');
+}
+function openSheet(id) { $('#' + id).hidden = false; $('#overlay').hidden = false; }
+function closeSheet(id) {
+  $('#' + id).hidden = true;
+  if (!$$('.sheet').some(s => !s.hidden)) $('#overlay').hidden = true;
+}
+function closeAll() { $$('.sheet').forEach(s => s.hidden = true); $('#overlay').hidden = true; }
+let toastTimer;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+}
+
+/* ---------- balances ---------- */
+const personById = id => db.people.find(p => p.id === id);
+// > 0 : they owe you (Dues) | < 0 : you owe them (Debt)
+function balanceOf(pid) {
+  let recv = 0, pay = 0;
+  for (const e of db.entries) {
+    if (e.personId !== pid) continue;
+    if (e.type === 'lend') recv += e.amount;
+    else if (e.type === 'collect') recv -= e.amount;
+    else if (e.type === 'borrow') pay += e.amount;
+    else if (e.type === 'repay') pay -= e.amount;
+  }
+  return recv - pay;
+}
+function duesTotals() {
+  let dues = 0, debt = 0;
+  for (const p of db.people) { const b = balanceOf(p.id); if (b > 0) dues += b; else debt -= b; }
+  return { dues, debt };
+}
+
+/* ---------- HOME ---------- */
+function entryRow(e) {
+  const t = TYPES[e.type] || TYPES.expense;
+  const p = e.personId ? personById(e.personId) : null;
+  const due = DUE_TYPES.includes(e.type);
+  const title = due ? `${t.label} · ${p ? p.name : 'Unknown'}` : (e.category || t.label);
+  const parts = [];
+  if (e.note) parts.push(esc(e.note));
+  if (!due && p) parts.push(`${ic('user', 'xs')}${esc(p.name)}`);
+  if (e.time) parts.push(esc(e.time));
+  const inc = t.sign > 0;
+  return `<div class="row" data-action="edit-entry" data-id="${e.id}">
+    <div class="ico ${inc ? 'in' : 'out'}">${ic(inc ? 'in' : 'out')}</div>
+    <div class="grow"><div class="ttl">${esc(title)}</div><div class="sub">${parts.join('<span>·</span>')}</div></div>
+    <div class="amt ${inc ? 'in' : 'out'}">${inc ? '+' : '−'}${fmt(e.amount)}</div>
+  </div>`;
+}
+function renderHome() {
+  $$('#periodSeg button').forEach(b => b.classList.toggle('active', b.dataset.val === ui.period));
+  $$('#filterChips button').forEach(b => b.classList.toggle('active', b.dataset.val === ui.filter));
+  $('#monthNav').hidden = ui.period !== 'month';
+  $('#monthLabel').textContent = monthLabel(ui.month);
+
+  const t0 = today();
+  const period = db.entries.filter(e =>
+    ui.period === 'today' ? e.date === t0 :
+    ui.period === 'month' ? monthOf(e.date) === ui.month : true);
+
+  let inc = 0, exp = 0;
+  for (const e of period) {
+    if (e.type === 'income') inc += e.amount;
+    else if (e.type === 'expense') exp += e.amount;
+  }
+  $('#sumIncome').textContent = fmt(inc);
+  $('#sumExpense').textContent = fmt(exp);
+  $('#sumRemain').textContent = fmt(inc - exp);
+
+  const list = period.filter(e =>
+    ui.filter === 'all' ||
+    (ui.filter === 'income' && e.type === 'income') ||
+    (ui.filter === 'expense' && e.type === 'expense') ||
+    (ui.filter === 'dues' && DUE_TYPES.includes(e.type))
+  ).sort(byRecent);
+
+  if (!list.length) {
+    $('#entryList').innerHTML = empty('No entries here', 'Tap the + button to add income, expense or dues');
+    return;
+  }
+  const netByDay = {};
+  for (const e of list) {
+    if (e.type === 'income' || e.type === 'expense')
+      netByDay[e.date] = (netByDay[e.date] || 0) + TYPES[e.type].sign * e.amount;
+  }
+  let html = '', last = null;
+  for (const e of list) {
+    if (e.date !== last) {
+      last = e.date;
+      const net = netByDay[e.date];
+      html += `<div class="day-head"><span>${dayLabel(e.date)}</span><span>${net === undefined ? '' : (net > 0 ? '+' : '') + fmt(net)}</span></div>`;
+    }
+    html += entryRow(e);
+  }
+  $('#entryList').innerHTML = html;
+}
+
+/* ---------- calculator keypad for amount ---------- */
+let calcExpr = '';
+function evalCalc(raw) {
+  const s = String(raw || '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/[+\-*\/]+$/, '');
+  const tok = s.match(/\d+\.?\d*|\.\d+|[+\-*\/]/g);
+  if (!tok) return NaN;
+  let pos = 0;
+  const peek = () => tok[pos];
+  function factor() {
+    const t = tok[pos++];
+    if (t === '-') return -factor();
+    if (t === '+') return factor();
+    return parseFloat(t);
+  }
+  function term() {
+    let v = factor();
+    while (peek() === '*' || peek() === '/') {
+      const op = tok[pos++];
+      const r = factor();
+      v = op === '*' ? v * r : v / r;
+    }
+    return v;
+  }
+  function expr() {
+    let v = term();
+    while (peek() === '+' || peek() === '-') {
+      const op = tok[pos++];
+      const r = term();
+      v = op === '+' ? v + r : v - r;
+    }
+    return v;
+  }
+  const v = expr();
+  return pos === tok.length && isFinite(v) ? v : NaN;
+}
+function renderCalc() {
+  $('#calcExpr').textContent = calcExpr;
+  const v = calcExpr ? evalCalc(calcExpr) : 0;
+  $('#calcResult').textContent = isFinite(v) ? v.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '—';
+}
+function setCalc(v) { calcExpr = v; renderCalc(); }
+$('#keypad').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]');
+  if (!b) return;
+  const k = b.dataset.k;
+  if (k === 'C') calcExpr = '';
+  else if (k === '⌫') calcExpr = calcExpr.slice(0, -1);
+  else if (k === '=') {
+    const v = evalCalc(calcExpr);
+    if (isFinite(v)) calcExpr = String(Math.round(v * 100) / 100);
+  }
+  else if (k === '+' || k === '−' || k === '×' || k === '÷') {
+    if (!calcExpr) return;
+    calcExpr = calcExpr.replace(/[+−×÷]$/, '') + k;
+  }
+  else if (k === '.') {
+    const last = calcExpr.split(/[+−×÷]/).pop();
+    if (last.includes('.')) return;
+    calcExpr += last === '' ? '0.' : '.';
+  }
+  else {
+    if (calcExpr.length >= 24) return;
+    calcExpr = calcExpr === '0' ? k : calcExpr + k;
+  }
+  renderCalc();
+});
+
+/* ---------- ENTRY SHEET ---------- */
+function setType(t, catSel) {
+  curType = t;
+  $$('#typeGrid button').forEach(b => b.classList.toggle('active', b.dataset.type === t));
+  $('#typeHint').textContent = TYPES[t].hint;
+  const due = DUE_TYPES.includes(t);
+  $('#eCatWrap').hidden = due;
+  $('#personLabel').textContent = due ? 'Person *' : 'Person (optional)';
+  fillCategory(catSel);
+}
+function fillCategory(sel) {
+  const list = curType === 'income' ? db.settings.incomeCats : db.settings.expenseCats;
+  const items = list.length ? list : ['Other'];
+  const cur = sel ?? $('#eCat').value;
+  $('#eCat').innerHTML = items.map(c => `<option${c === cur ? ' selected' : ''}>${esc(c)}</option>`).join('');
+}
+function fillPersonSelect(selId) {
+  const people = [...db.people].sort((a, b) => a.name.localeCompare(b.name));
+  $('#ePerson').innerHTML =
+    '<option value="">— None —</option>' +
+    people.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('') +
+    '<option value="__new">+ New person…</option>';
+  $('#ePerson').value = personById(selId) ? selId : '';
+}
+function openEntry({ entry = null, type = 'expense', personId = null } = {}) {
+  ui.editingEntry = entry ? entry.id : null;
+  $('#entryTitle').textContent = entry ? 'Edit entry' : 'New entry';
+  $('#eDelete').hidden = !entry;
+  setType(entry ? entry.type : type, entry ? (entry.category || '') : '');
+  fillPersonSelect(entry ? entry.personId : personId);
+  setCalc(entry ? String(entry.amount) : '');
+  $('#eDate').value = entry ? entry.date : today();
+  $('#eTime').value = entry ? (entry.time || '') : nowTime();
+  $('#eNote').value = entry ? (entry.note || '') : '';
+  $('#newPersonWrap').hidden = true;
+  $('#npName').value = ''; $('#npPhone').value = '';
+  openSheet('sheetEntry');
+}
+function deleteEntry() {
+  if (!ui.editingEntry || !confirm('Delete this entry?')) return;
+  drop('entries', ui.editingEntry);
+  closeSheet('sheetEntry'); toast('Deleted'); refreshAll();
+  if (ui.currentPerson && !$('#sheetPerson').hidden) openPerson(ui.currentPerson);
+}
+
+/* ---------- DUES ---------- */
+function renderDues() {
+  const { dues, debt } = duesTotals();
+  $('#duesTotal').textContent = fmt(dues);
+  $('#debtTotal').textContent = fmt(debt);
+  $('#peopleCount').textContent = db.people.length;
+  if (!db.people.length) {
+    $('#peopleList').innerHTML = empty('No people yet', 'Tap "Person" to start tracking dues and debts');
+    return;
+  }
+  const q = ui.dueSearch.trim().toLowerCase();
+  const qd = q.replace(/\s/g, '');
+  const rows = db.people
+    .map(p => ({ p, b: balanceOf(p.id) }))
+    .filter(({ p }) => !q || p.name.toLowerCase().includes(q) || (p.phone || '').replace(/\s/g, '').includes(qd))
+    .sort((x, y) => Math.abs(y.b) - Math.abs(x.b) || x.p.name.localeCompare(y.p.name));
+  if (!rows.length) { $('#peopleList').innerHTML = empty('No match found'); return; }
+  $('#peopleList').innerHTML = rows.map(({ p, b }) => {
+    const right = b > 0 ? `<div class="amt in">${fmt(b)}</div><small class="muted">owes you</small>`
+      : b < 0 ? `<div class="amt out">${fmt(-b)}</div><small class="muted">you owe</small>`
+      : '<small class="muted">Settled</small>';
+    return `<div class="row" data-action="open-person" data-id="${p.id}">
+      <div class="avatar sm">${esc(initials(p.name))}</div>
+      <div class="grow"><div class="ttl">${esc(p.name)}</div><div class="sub">${esc(p.phone || 'No phone saved')}</div></div>
+      <div class="right">${right}</div>
+    </div>`;
+  }).join('');
+}
+function openPerson(pid) {
+  const p = personById(pid);
+  if (!p) return;
+  ui.currentPerson = pid;
+  const b = balanceOf(pid);
+  $('#pAvatar').textContent = initials(p.name);
+  $('#pName').textContent = p.name;
+  $('#pPhone').textContent = p.phone || 'No phone saved';
+  $('#pBalance').innerHTML = b > 0 ? `<small class="muted">They owe you</small><div class="amt in big">${fmt(b)}</div>`
+    : b < 0 ? `<small class="muted">You owe them</small><div class="amt out big">${fmt(-b)}</div>`
+    : '<div class="muted">All settled</div>';
+  const call = $('#pCall'), sms = $('#pSms');
+  call.hidden = !p.phone;
+  if (p.phone) call.href = `tel:${p.phone}`;
+  sms.hidden = !(p.phone && b > 0);
+  if (p.phone) sms.href = `sms:${p.phone}?body=${encodeURIComponent(reminderText(p, b))}`;
+  const hist = db.entries.filter(e => e.personId === pid).sort(byRecent);
+  $('#pHistory').innerHTML = hist.length ? hist.map(entryRow).join('') : '<p class="muted">No entries yet</p>';
+  openSheet('sheetPerson');
+}
+function openPersonForm(pid) {
+  const p = pid ? personById(pid) : null;
+  ui.editingPerson = p ? p.id : null;
+  $('#pfTitle').textContent = p ? 'Edit person' : 'Add person';
+  $('#pfName').value = p ? p.name : '';
+  $('#pfPhone').value = p ? (p.phone || '') : '';
+  openSheet('sheetPersonForm');
+}
+function deletePerson(pid) {
+  const p = personById(pid);
+  if (!p) return;
+  const n = db.entries.filter(e => e.personId === pid && DUE_TYPES.includes(e.type)).length;
+  if (!confirm(`Delete ${p.name}?` + (n ? `\n${n} dues/debt entries will be removed too.` : ''))) return;
+  const ops = [];
+  for (const e of db.entries) {
+    if (e.personId !== pid) continue;
+    if (DUE_TYPES.includes(e.type)) ops.push({ name: 'entries', id: e.id, del: true });
+    else ops.push({ name: 'entries', id: e.id, rec: { ...e, personId: null } });
+  }
+  ops.push({ name: 'people', id: pid, del: true });
+  commit(ops);
+  db.people = db.people.filter(x => x.id !== pid);
+  db.entries = db.entries
+    .filter(e => !(e.personId === pid && DUE_TYPES.includes(e.type)))
+    .map(e => (e.personId === pid ? { ...e, personId: null } : e));
+  closeSheet('sheetPerson'); toast('Person deleted'); refreshAll();
+}
+function renderReminders() {
+  const owed = db.people.map(p => ({ p, b: balanceOf(p.id) })).filter(x => x.b > 0).sort((x, y) => y.b - x.b);
+  const badge = $('#bellBadge');
+  badge.textContent = owed.length;
+  badge.hidden = !owed.length;
+  $('#remindList').innerHTML = owed.length ? owed.map(({ p, b }) => `<div class="row">
+      <div class="avatar sm">${esc(initials(p.name))}</div>
+      <div class="grow"><div class="ttl">${esc(p.name)}</div><div class="sub">Owes you ${fmt(b)}</div></div>
+      ${p.phone
+        ? `<a class="btn-sm" href="sms:${esc(p.phone)}?body=${encodeURIComponent(reminderText(p, b))}">${ic('msg', 'xs')}Remind</a>`
+        : `<button class="btn-sm" type="button" data-action="open-person" data-id="${p.id}">Add phone</button>`}
+    </div>`).join('') : empty('Nobody owes you right now');
+}
+
+/* ---------- TASKS ---------- */
+function renderTasks() {
+  $$('#taskSeg button').forEach(b => b.classList.toggle('active', b.dataset.val === ui.taskView));
+  const ongoing = db.tasks.filter(t => !t.done);
+  const done = db.tasks.filter(t => t.done);
+  $('#cntOngoing').textContent = ongoing.length;
+  $('#cntDone').textContent = done.length;
+  const list = (ui.taskView === 'ongoing' ? ongoing : done).sort((a, b) => {
+    if (a.due && b.due) return a.due.localeCompare(b.due) || ((a.createdAt || 0) - (b.createdAt || 0));
+    if (a.due) return -1;
+    if (b.due) return 1;
+    return (b.createdAt || 0) - (a.createdAt || 0);
+  });
+  if (!list.length) {
+    $('#taskList').innerHTML = empty(ui.taskView === 'ongoing' ? 'No ongoing tasks' : 'Nothing completed yet', 'Add a task above');
+    return;
+  }
+  const t0 = today();
+  $('#taskList').innerHTML = list.map(t => {
+    const overdue = !t.done && t.due && t.due < t0;
+    return `<div class="row${t.done ? ' is-done' : ''}">
+      <button class="check${t.done ? ' on' : ''}" type="button" data-action="task-toggle" data-id="${t.id}" aria-label="Toggle done">${t.done ? ic('check', 'xs') : ''}</button>
+      <div class="grow">
+        <div class="ttl">${esc(t.title)}</div>
+        ${t.due ? `<div class="sub${overdue ? ' overdue' : ''}">${overdue ? 'Overdue · ' : ''}Due ${dayLabel(t.due)}</div>` : ''}
+      </div>
+      <button class="icon-btn sm" type="button" data-action="task-del" data-id="${t.id}" aria-label="Delete task">${ic('trash')}</button>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- STATS ---------- */
+function renderStats() {
+  $('#statMonthLabel').textContent = monthLabel(ui.statMonth);
+  let inc = 0, exp = 0;
+  const cats = {};
+  for (const e of db.entries) {
+    if (monthOf(e.date) !== ui.statMonth) continue;
+    if (e.type === 'income') inc += e.amount;
+    else if (e.type === 'expense') {
+      exp += e.amount;
+      const c = e.category || 'Other';
+      cats[c] = (cats[c] || 0) + e.amount;
+    }
+  }
+  $('#sIncome').textContent = fmt(inc);
+  $('#sExpense').textContent = fmt(exp);
+  $('#sSave').textContent = fmt(inc - exp);
+
+  const arr = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+  $('#catBars').innerHTML = arr.length ? arr.map(([c, v]) => {
+    const pct = exp ? Math.round(v / exp * 100) : 0;
+    return `<div class="cat-row">
+      <div class="cat-top"><span>${esc(c)}</span><b>${fmt(v)} <span class="muted">${pct}%</span></b></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+    </div>`;
+  }).join('') : '<p class="muted">No expenses this month</p>';
+
+  const months = [-5, -4, -3, -2, -1, 0].map(d => shiftMonth(ui.statMonth, d));
+  const sums = months.map(mk => {
+    let i = 0, o = 0;
+    for (const e of db.entries) {
+      if (monthOf(e.date) !== mk) continue;
+      if (e.type === 'income') i += e.amount;
+      else if (e.type === 'expense') o += e.amount;
+    }
+    return { i, o };
+  });
+  const max = Math.max(1, ...sums.map(s => Math.max(s.i, s.o)));
+  $('#monthBars').innerHTML = months.map((mk, k) => `<div class="mcol">
+      <div class="mpair">
+        <div class="mb in" style="height:${Math.round(sums[k].i / max * 100)}%"></div>
+        <div class="mb out" style="height:${Math.round(sums[k].o / max * 100)}%"></div>
+      </div>
+      <span>${monthLabel(mk).split(' ')[0].slice(0, 3)}</span>
+    </div>`).join('');
+
+  let ti = 0, to = 0;
+  for (const e of db.entries) {
+    if (e.type === 'income') ti += e.amount;
+    else if (e.type === 'expense') to += e.amount;
+  }
+  const { dues, debt } = duesTotals();
+  $('#allTime').innerHTML = [
+    ['Total income', fmt(ti), 'green'],
+    ['Total expense', fmt(to), 'red'],
+    ['Net savings', fmt(ti - to), ''],
+    ['Dues (they owe you)', fmt(dues), 'green'],
+    ['Debt (you owe)', fmt(debt), 'red'],
+  ].map(([k, v, c]) => `<div class="kv"><span>${k}</span><b class="${c}">${v}</b></div>`).join('');
+}
+
+/* ---------- MORE / SETTINGS ---------- */
+function renderSettings() {
+  $('#themeSel').value = db.settings.theme;
+  $('#currencyIn').value = db.settings.currency;
+  const chips = (list, kind) => list.map(c =>
+    `<span class="chip">${esc(c)}<button type="button" data-action="cat-del" data-kind="${kind}" data-val="${esc(c)}" aria-label="Remove ${esc(c)}">${ic('x', 'xs')}</button></span>`
+  ).join('');
+  $('#catChips').innerHTML = chips(db.settings.expenseCats, 'expense');
+  $('#incCatChips').innerHTML = chips(db.settings.incomeCats, 'income');
+}
+function catKey(kind) { return kind === 'income' ? 'incomeCats' : 'expenseCats'; }
+function addCat(kind) {
+  const inp = kind === 'income' ? $('#newIncCatIn') : $('#newCatIn');
+  const key = catKey(kind);
+  const v = inp.value.trim();
+  if (v && !db.settings[key].includes(v)) { db.settings[key].push(v); saveSettings(); }
+  inp.value = '';
+  renderSettings();
+}
+function delCat(kind, val) {
+  const key = catKey(kind);
+  db.settings[key] = db.settings[key].filter(c => c !== val);
+  saveSettings();
+  renderSettings();
+}
+/* ---------- navigation & refresh ---------- */
+function setTab(t) {
+  ui.tab = t;
+  $$('.view').forEach(v => { v.hidden = v.id !== 'view-' + t; });
+  $$('[data-action="tab"]').forEach(b => b.classList.toggle('active', b.dataset.val === t));
+  $('main').scrollTop = 0;
+  refreshAll();
+}
+function refreshAll() {
+  renderHome(); renderDues(); renderTasks(); renderStats(); renderSettings(); renderReminders();
+  if (ui.currentPerson && !$('#sheetPerson').hidden) openPerson(ui.currentPerson);
+}
+
+/* ---------- click router ---------- */
+function onAction(e) {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const a = el.dataset.action, id = el.dataset.id, val = el.dataset.val;
+  switch (a) {
+    case 'tab': setTab(val); break;
+    case 'period': ui.period = val; renderHome(); break;
+    case 'shift-month': ui.month = shiftMonth(ui.month, +el.dataset.delta); renderHome(); break;
+    case 'filter': ui.filter = val; renderHome(); break;
+    case 'new-entry': openEntry(); break;
+    case 'edit-entry': openEntry({ entry: db.entries.find(x => x.id === id) }); break;
+    case 'delete-entry': deleteEntry(); break;
+    case 'open-person': openPerson(id); break;
+    case 'add-person': openPersonForm(null); break;
+    case 'edit-person': openPersonForm(ui.currentPerson); break;
+    case 'delete-person': deletePerson(ui.currentPerson); break;
+    case 'person-entry': openEntry({ type: val, personId: ui.currentPerson }); break;
+    case 'task-view': ui.taskView = val; renderTasks(); break;
+    case 'task-toggle': {
+      const t = db.tasks.find(x => x.id === id);
+      if (t) { put('tasks', { ...t, done: !t.done }); renderTasks(); }
+      break;
+    }
+    case 'task-del':
+      if (confirm('Delete this task?')) { drop('tasks', id); renderTasks(); }
+      break;
+    case 'stat-shift': ui.statMonth = shiftMonth(ui.statMonth, +el.dataset.delta); renderStats(); break;
+    case 'open-reminders': renderReminders(); openSheet('sheetRemind'); break;
+    case 'add-cat': addCat('expense'); break;
+    case 'add-inc-cat': addCat('income'); break;
+    case 'cat-del': delCat(el.dataset.kind || 'expense', val); break;
+    case 'edit-profile': openProfile(); break;
+    case 'sign-out': signOut(auth).catch(() => toast('Sign out হয়নি')); break;
+    case 'close-sheet': {
+      const sh = el.closest('.sheet');
+      if (sh) closeSheet(sh.id);
+      break;
+    }
+    case 'close-all': closeAll(); break;
+  }
+}
+
+/* ---------- form handlers ---------- */
+$('#entryForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const amount = evalCalc(calcExpr);
+  if (!(amount > 0)) return toast('Enter a valid amount');
+  const date = $('#eDate').value;
+  if (!date) return toast('Pick a date');
+  const due = DUE_TYPES.includes(curType);
+  let personId = $('#ePerson').value;
+  if (personId === '__new') {
+    const name = $('#npName').value.trim();
+    if (!name) return toast('Enter the new person’s name');
+    const p = { id: uid(), name, phone: $('#npPhone').value.trim(), createdAt: Date.now() };
+    put('people', p);
+    personId = p.id;
+  }
+  if (due && !personId) return toast('Select a person for dues / debt');
+  const prev = ui.editingEntry ? db.entries.find(x => x.id === ui.editingEntry) : null;
+  const rec = {
+    ...(prev || {}),
+    id: prev ? prev.id : uid(),
+    createdAt: prev ? (prev.createdAt || Date.now()) : Date.now(),
+    type: curType,
+    amount: Math.round(amount * 100) / 100,
+    date,
+    time: $('#eTime').value || '',
+    category: due ? '' : $('#eCat').value,
+    personId: personId || null,
+    note: $('#eNote').value.trim(),
+  };
+  put('entries', rec);
+  closeSheet('sheetEntry');
+  toast('Saved');
+  refreshAll();
+});
+
+$('#personForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#pfName').value.trim();
+  if (!name) return toast('Enter a name');
+  const phone = $('#pfPhone').value.trim();
+  const existing = ui.editingPerson ? personById(ui.editingPerson) : null;
+  const rec = { ...(existing || {}), id: existing ? existing.id : uid(), name, phone, createdAt: existing ? (existing.createdAt || Date.now()) : Date.now() };
+  put('people', rec);
+  closeSheet('sheetPersonForm');
+  toast('Saved');
+  refreshAll();
+  if (existing) openPerson(existing.id);
+});
+
+$('#taskForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = $('#taskTitle').value.trim();
+  if (!title) return;
+  put('tasks', { id: uid(), title, due: $('#taskDue').value || '', done: false, createdAt: Date.now() });
+  $('#taskTitle').value = '';
+  $('#taskDue').value = '';
+  renderTasks();
+});
+
+$('#duesSearch').addEventListener('input', e => { ui.dueSearch = e.target.value; renderDues(); });
+$('#typeGrid').addEventListener('click', e => {
+  const b = e.target.closest('button[data-type]');
+  if (b) setType(b.dataset.type);
+});
+$('#ePerson').addEventListener('change', () => {
+  $('#newPersonWrap').hidden = $('#ePerson').value !== '__new';
+});
+$('#themeSel').addEventListener('change', e => {
+  db.settings.theme = e.target.value; saveSettings(); applyTheme();
+});
+$('#currencyIn').addEventListener('change', e => {
+  db.settings.currency = e.target.value.trim() || '৳'; saveSettings(); refreshAll();
+});
+document.addEventListener('click', onAction);
+
+/* ---------- start ---------- */
+// replace the placeholder icons with the line-icon drawings
+$$('[data-i]').forEach(el => { el.outerHTML = ic(el.dataset.i, el.dataset.c || ''); });
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+applyTheme();
+setTab('home');
+
+/* offline support: register the service worker (needs https or localhost) */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
