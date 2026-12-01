@@ -281,6 +281,17 @@ html[data-motion-theme]:not([data-motion-theme="off"]) .tabbar{background:color-
 @keyframes preview-spin{to{transform:rotate(360deg)}}
 @keyframes orb-float{to{transform:translate3d(14px,-9px,0) scale(1.18)}}
 @media(prefers-reduced-motion:reduce){body::before,body::after,.live-preview::before,.preview-orb,.live-pulse{animation:none!important}*{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+/* Premium dark theme collection */
+:root[data-theme="obsidian"]{color-scheme:dark;--bg:#080a0f;--card:#141821;--text:#f2f4f8;--muted:#929baa;--line:#282e3b;--primary:#aab7ca;--primary-soft:#252d3b;--green:#39d69a;--green-soft:#15382d;--red:#ff6978;--red-soft:#401f28;--shadow:0 10px 32px #0006}
+:root[data-theme="midnightblue"]{color-scheme:dark;--bg:#080f20;--card:#111d34;--text:#edf4ff;--muted:#91a5c5;--line:#243654;--primary:#70a8ff;--primary-soft:#1a3155;--green:#42d6a0;--green-soft:#153a34;--red:#ff7887;--red-soft:#452432;--shadow:0 10px 32px #02081770}
+:root[data-theme="emeraldnight"]{color-scheme:dark;--bg:#07140f;--card:#10231b;--text:#e9fff2;--muted:#91b5a0;--line:#244334;--primary:#50d69a;--primary-soft:#183c2c;--green:#52e0a0;--green-soft:#17432f;--red:#ff7880;--red-soft:#43232a;--shadow:0 10px 30px #0006}
+:root[data-theme="amethyst"]{color-scheme:dark;--bg:#100b1c;--card:#1d1530;--text:#f5efff;--muted:#ad9bc9;--line:#39294f;--primary:#bd9aff;--primary-soft:#33234d;--green:#61d9ad;--green-soft:#183b36;--red:#ff829e;--red-soft:#49243a;--shadow:0 10px 32px #08031280}
+:root[data-theme="graphite"]{color-scheme:dark;--bg:#111315;--card:#1c2024;--text:#f1f3f5;--muted:#a1a9b1;--line:#343a40;--primary:#c2cbd4;--primary-soft:#303940;--green:#69d6a1;--green-soft:#1d3a2e;--red:#ff8585;--red-soft:#452727;--shadow:0 10px 30px #0007}
+:root[data-theme="cyberpunk"]{color-scheme:dark;--bg:#090817;--card:#17142a;--text:#f8f3ff;--muted:#aaa1ca;--line:#393052;--primary:#ff63d8;--primary-soft:#3d1e49;--green:#52f0cf;--green-soft:#123d3a;--red:#ff668a;--red-soft:#451d39;--shadow:0 0 28px #b44dff20}
+:root[data-theme="burgundy"]{color-scheme:dark;--bg:#17090f;--card:#28121d;--text:#fff0f3;--muted:#c09aa7;--line:#4b2635;--primary:#ff8eae;--primary-soft:#492234;--green:#6bd8a0;--green-soft:#1b3a2b;--red:#ff7184;--red-soft:#4b202d;--shadow:0 10px 30px #08020680}
+:root[data-theme="deepsea"]{color-scheme:dark;--bg:#06151b;--card:#0d252e;--text:#e8fbff;--muted:#8fb4bd;--line:#1d414c;--primary:#55d5e8;--primary-soft:#123b46;--green:#55d8a3;--green-soft:#153d35;--red:#ff8290;--red-soft:#45252d;--shadow:0 10px 30px #0007}
+:root[data-theme="starlight"]{color-scheme:dark;--bg:#0b1020;--card:#171e32;--text:#f4f6ff;--muted:#a0abc6;--line:#303b59;--primary:#f3cc83;--primary-soft:#3c3240;--green:#6ddbb0;--green-soft:#193d36;--red:#ff8791;--red-soft:#452731;--shadow:0 10px 32px #0006}
+:root[data-theme="obsidian"] .card,:root[data-theme="midnightblue"] .card,:root[data-theme="emeraldnight"] .card,:root[data-theme="amethyst"] .card,:root[data-theme="graphite"] .card,:root[data-theme="cyberpunk"] .card,:root[data-theme="burgundy"] .card,:root[data-theme="deepsea"] .card,:root[data-theme="starlight"] .card{border:1px solid color-mix(in srgb,var(--line) 78%,transparent);box-shadow:var(--shadow)}
 </style>
 </head>
 <body>
@@ -473,7 +484,7 @@ html[data-motion-theme]:not([data-motion-theme="off"]) .tabbar{background:color-
         </label>
         <label class="field"><span>Theme</span>
           <select id="themeSel">
-            <option value="system">System default</option><option value="light">Classic Light</option><option value="dark">Midnight</option><option value="ocean">Ocean Blue</option><option value="rose">Rose Pink</option><option value="lavender">Lavender</option><option value="forest">Forest Green</option><option value="sunset">Sunset</option><option value="mint">Soft Mint</option><option value="coffee">Coffee Cream</option><option value="royal">Royal Purple</option><option value="mono">Monochrome</option><option value="peach">Peach Glow</option>
+            <option value="system">System default</option><option value="light">Classic Light</option><option value="dark">Midnight</option><option value="ocean">Ocean Blue</option><option value="rose">Rose Pink</option><option value="lavender">Lavender</option><option value="forest">Forest Green</option><option value="sunset">Sunset</option><option value="mint">Soft Mint</option><option value="coffee">Coffee Cream</option><option value="royal">Royal Purple</option><option value="mono">Monochrome</option><option value="peach">Peach Glow</option><option value="obsidian">Obsidian Black</option><option value="midnightblue">Midnight Blue</option><option value="emeraldnight">Emerald Night</option><option value="amethyst">Amethyst Dark</option><option value="graphite">Graphite Pro</option><option value="cyberpunk">Cyberpunk</option><option value="burgundy">Burgundy Noir</option><option value="deepsea">Deep Sea</option><option value="starlight">Starlight</option>
           </select>
         </label>
         <div class="live-theme-panel">
@@ -1190,7 +1201,7 @@ setAuthMode('login');
 /* ---------- theme / sheets / toast ---------- */
 function applyTheme() {
   const t = db.settings.theme;
-  const themes = ['light','dark','ocean','rose','lavender','forest','sunset','mint','coffee','royal','mono','peach'];
+  const themes = ['light','dark','ocean','rose','lavender','forest','sunset','mint','coffee','royal','mono','peach','obsidian','midnightblue','emeraldnight','amethyst','graphite','cyberpunk','burgundy','deepsea','starlight'];
   if (themes.includes(t)) document.documentElement.setAttribute('data-theme', t);
   else document.documentElement.removeAttribute('data-theme');
   const motion = db.settings.motionTheme || 'off';
