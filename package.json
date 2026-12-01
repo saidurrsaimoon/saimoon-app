@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build:android": "node scripts/prepare-native.mjs && vite build --root capacitor-web --outDir ../dist --emptyOutDir"
+    "build:android": "node scripts/prepare-native.mjs && vite build capacitor-web --outDir ../dist --emptyOutDir"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
